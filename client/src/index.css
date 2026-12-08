@@ -65,6 +65,19 @@ body {
   transition: background-color .7s var(--io) .2s, color .7s var(--io) .2s;
 }
 
+/* Subtle monochrome paper/film grain across light and dark tones */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  opacity: .035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+}
+
 ::selection {
   background: var(--ink);
   color: var(--bg);
@@ -137,6 +150,18 @@ a:focus-visible, button:focus-visible {
   -ms-overflow-style: none !important;
 }
 
+.page[data-tone="dark"] {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(255, 255, 255, .028), transparent 70%),
+    var(--bg);
+}
+
+.page[data-tone="light"] {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(255, 255, 255, .45), transparent 70%),
+    var(--bg);
+}
+
 /* 100% Global Scrollbar Elimination Across All Browsers & Operating Systems */
 ::-webkit-scrollbar {
   display: none !important;
@@ -167,14 +192,14 @@ a:focus-visible, button:focus-visible {
 
 .page .wrap,
 .page .wrap-wide {
-  padding-bottom: 15rem; /* Generous breathing room so floating dock NEVER covers text */
+  padding-bottom: clamp(8rem, 18vh, 11rem); /* Generous breathing room so floating dock NEVER covers text */
 }
 
 /* Page change: the new page slides up over the old one, which fades and blurs.
    The new page's content trails a little behind the page itself. */
 .page.entering {
   z-index: 2;
-  box-shadow: 0 -1px 0 var(--rule);
+  box-shadow: 0 -1px 0 var(--rule), 0 -24px 60px -12px rgba(0, 0, 0, .18);
   will-change: transform;
   animation: slide-up var(--dur) var(--io) both;
 }
@@ -188,7 +213,8 @@ a:focus-visible, button:focus-visible {
 .page.leaving {
   z-index: 1;
   pointer-events: none;
-  will-change: opacity, filter;
+  will-change: opacity, filter, transform;
+  transform-origin: center center;
   animation: fade-blur var(--dur) var(--io) both;
 }
 
@@ -203,7 +229,7 @@ a:focus-visible, button:focus-visible {
 }
 
 @keyframes fade-blur {
-  to { opacity: 0; filter: blur(14px); }
+  to { opacity: 0; filter: blur(16px); transform: translateY(-4vh) scale(.965); }
 }
 
 /* Split text: words are masks, characters rise letter-by-letter */
@@ -248,9 +274,13 @@ a:focus-visible, button:focus-visible {
 /* Ensure page titles and headings are always visible and beautifully positioned */
 .page-title,
 .hero h1,
-.project-title {
+.project-title,
+h3,
+.read {
   visibility: visible !important;
   color: var(--ink);
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
 }
 
 @keyframes fade {
@@ -259,7 +289,7 @@ a:focus-visible, button:focus-visible {
 
 /* Home */
 .hero {
-  padding: clamp(4.5rem, 15vh, 8.5rem) 0 4rem;
+  padding: clamp(4.5rem, 14vh, 8rem) 0 clamp(2.5rem, 5vh, 3.5rem);
 }
 
 .hero h1 {
@@ -267,6 +297,10 @@ a:focus-visible, button:focus-visible {
   letter-spacing: -.025em;
   max-width: 19em;
   text-wrap: balance;
+}
+
+.hero h1 em {
+  font-style: italic;
 }
 
 .hero p {
@@ -286,19 +320,6 @@ a:focus-visible, button:focus-visible {
   margin-top: 1.25rem;
 }
 
-.anim .hero p {
-  opacity: 0;
-}
-
-.anim .hero.play p {
-  animation: fade .9s ease-out forwards;
-  animation-delay: calc(var(--n, 40) * 18ms + var(--d, 150ms) - 50ms);
-}
-
-.anim .hero.play .now {
-  animation-delay: calc(var(--n, 40) * 18ms + var(--d, 150ms) + 150ms);
-}
-
 /* Statement whose words darken as you scroll through it */
 .read {
   margin-top: clamp(2.5rem, 6vh, 4.5rem);
@@ -310,7 +331,7 @@ a:focus-visible, button:focus-visible {
 
 .rw {
   opacity: .2;
-  transition: opacity .25s linear;
+  transition: opacity .35s ease-out, filter .35s ease-out;
 }
 
 /* Inner pages */
@@ -322,7 +343,7 @@ a:focus-visible, button:focus-visible {
 
 /* Rows: padding instead of margins so hover never drops between items */
 .items {
-  margin: -1.5rem 0;
+  margin: -2rem 0;
 }
 
 .item {
@@ -330,9 +351,60 @@ a:focus-visible, button:focus-visible {
   grid-template-columns: 12rem 1fr;
   grid-template-areas: "meta body";
   gap: .5rem 2.5rem;
-  padding: 1.5rem 0;
+  padding: 2rem 0;
   transition: opacity .3s ease;
-  border-bottom: 1px solid transparent;
+  border-bottom: 1px solid var(--rule);
+}
+
+.items > .item:last-child {
+  border-bottom-color: transparent;
+}
+
+.items-anchored .item h3 {
+  position: relative;
+}
+
+.items-anchored .item h3::before {
+  content: "";
+  position: absolute;
+  left: -1rem;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  background: var(--ink);
+  transform: translateY(-50%) scale(0);
+  opacity: 0;
+  transition: opacity .25s ease, transform .3s var(--ease);
+}
+
+.items-anchored .item:hover h3::before,
+.items-anchored .item:focus-within h3::before {
+  opacity: 1;
+  transform: translateY(-50%) scale(1);
+}
+
+/* Link & button arrow glides */
+.arrow-r,
+.arrow-l,
+.arrow-ur {
+  display: inline-block;
+  transition: transform .35s var(--ease);
+}
+
+.link-ink:hover .arrow-r,
+.link-ink:focus-visible .arrow-r {
+  transform: translateX(3px);
+}
+
+.link-ink:hover .arrow-l,
+.link-ink:focus-visible .arrow-l {
+  transform: translateX(-3px);
+}
+
+.link-ink:hover .arrow-ur,
+.link-ink:focus-visible .arrow-ur,
+.editorial-btn:hover .arrow-ur {
+  transform: translate(2px, -2px);
 }
 
 .meta {
@@ -340,12 +412,18 @@ a:focus-visible, button:focus-visible {
   font: 400 .875rem/1.65 var(--mono);
   color: var(--muted);
   padding-top: .5rem;
+  position: sticky;
+  top: 3rem;
+  align-self: start;
 }
 
 .label {
   grid-area: meta;
   color: var(--muted);
-  font-size: 1rem;
+  font-size: .9375rem;
+  position: sticky;
+  top: 3rem;
+  align-self: start;
 }
 
 .body {
@@ -451,7 +529,9 @@ h3 {
   max-width: calc(100vw - 2rem);
   display: flex;
   flex-direction: column-reverse;
-  background: var(--panel);
+  background: color-mix(in srgb, var(--panel) 86%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   color: var(--ink);
   border: 1px solid var(--rule);
   box-shadow: var(--shadow-closed);
@@ -496,7 +576,13 @@ h3 {
   transition: transform .55s var(--io), color .7s var(--io) .2s;
 }
 
-.dock.open .plus {
+.dock-trigger:hover .plus {
+  transform: rotate(90deg);
+  color: var(--ink);
+}
+
+.dock.open .plus,
+.dock.open .dock-trigger:hover .plus {
   transform: rotate(45deg);
 }
 
@@ -523,17 +609,11 @@ h3 {
   list-style: none;
   padding: .625rem 0;
   margin: 0;
-  opacity: 0;
-  transition: opacity .2s ease;
-}
-
-.dock.open .dock-list {
-  opacity: 1;
-  transition: opacity .45s ease .15s;
 }
 
 .dock-list a,
 .dock-list button {
+  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: baseline;
@@ -576,14 +656,12 @@ h3 {
 .dock-marker {
   position: absolute;
   left: 1.125rem;
-  top: 0;
+  top: 50%;
+  margin-top: -.2rem;
   width: .4rem;
   height: .4rem;
   background: var(--ink);
   pointer-events: none;
-}
-
-.dock.ready .dock-marker {
   transition: background-color .7s var(--io) .2s;
 }
 
@@ -591,19 +669,29 @@ h3 {
 .editorial-input,
 .editorial-textarea {
   width: 100%;
-  background: var(--panel);
+  background:
+    linear-gradient(var(--ink), var(--ink)) left bottom / 0 2px no-repeat,
+    var(--panel);
   border: 1px solid var(--rule);
   color: var(--ink);
   font: 400 1rem/1.6 var(--sans);
   padding: .875rem 1.125rem;
   border-radius: 0;
-  transition: border-color .3s, background-color .3s;
+  transition: border-color .25s ease, background-size .45s var(--ease), background-color .3s ease;
 }
 
 .editorial-input:focus,
 .editorial-textarea:focus {
   outline: none;
-  border-color: var(--ink);
+  border-color: var(--rule);
+  border-bottom-color: var(--ink);
+  background-size: 100% 2px, auto;
+}
+
+.editorial-input::placeholder,
+.editorial-textarea::placeholder {
+  color: var(--muted);
+  opacity: .55;
 }
 
 .editorial-btn {
@@ -641,17 +729,19 @@ h3 {
   background: var(--panel);
 }
 
-/* Phase breakdown card */
+/* Phase breakdown rows */
 .phase-card {
-  border: 1px solid var(--rule);
-  background: var(--panel);
-  padding: 1.35rem 1.6rem;
-  margin-bottom: 1.125rem;
-  transition: border-color .3s;
+  border-top: 1px solid var(--rule);
+  padding: 1.25rem 0;
+  transition: border-color .3s ease;
+}
+
+.phase-card:last-child {
+  border-bottom: 1px solid var(--rule);
 }
 
 .phase-card:hover {
-  border-color: var(--muted);
+  border-top-color: var(--muted);
 }
 
 /* Lightbox Modal */
@@ -676,21 +766,69 @@ h3 {
   border: 1px solid var(--rule);
 }
 
+/* Experience timeline marker line */
+.experience-timeline .body {
+  position: relative;
+  padding-left: 1.75rem;
+}
+
+.experience-timeline .body::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -2rem;
+  bottom: -2rem;
+  width: 1px;
+  background: var(--rule);
+}
+
+.experience-timeline .item:first-child .body::before {
+  top: 1.05rem;
+}
+
+.experience-timeline .item:last-child .body::before {
+  bottom: 0;
+  background: linear-gradient(to bottom, var(--rule), transparent);
+}
+
+.experience-timeline .body::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: .95rem;
+  width: 5px;
+  height: 5px;
+  background: var(--muted);
+  outline: 3px solid var(--bg);
+}
+
+.experience-timeline .item:first-child .body::after {
+  background: var(--ink);
+}
+
 /* Responsive adjustments */
 @media (max-width: 48rem) {
+  .experience-timeline .body {
+    padding-left: 1.25rem;
+  }
+  .experience-timeline .body::before {
+    top: 1.05rem;
+    bottom: 0;
+  }
   .item {
     grid-template-columns: 1fr;
     grid-template-areas: "body" "meta";
     gap: .375rem;
   }
-  .contact .item {
+  .contact .item,
+  .item:has(> .label) {
     grid-template-areas: "meta" "body";
   }
-  .meta {
+  .meta,
+  .label {
+    position: static;
+    top: auto;
     padding-top: 0;
-  }
-  .read {
-    margin-top: 22vh;
   }
   .dock.open {
     width: min(20rem, calc(100vw - 2rem));

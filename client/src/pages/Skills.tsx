@@ -58,7 +58,7 @@ export const Skills: React.FC<SkillsProps> = ({ onNavigate }) => {
       <SplitText tag="h1" text="Skills" className="page-title" delay={120} />
 
       {/* Technical Systems */}
-      <div className="items">
+      <div className="items items-anchored">
         {SKILL_GROUPS.map((item, idx) => (
           <motion.article
             key={idx}
@@ -80,14 +80,12 @@ export const Skills: React.FC<SkillsProps> = ({ onNavigate }) => {
               <h3>{item.title}</h3>
               <p>{item.description}</p>
 
-              <div className="mt-3 flex flex-wrap gap-1.5 font-mono text-xs text-[var(--muted)]">
+              <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-[var(--muted)]">
                 {item.pills.map((pill, pIdx) => (
-                  <span
-                    key={pIdx}
-                    className="border border-[var(--rule)] bg-[var(--panel)] px-2 py-0.5"
-                  >
-                    {pill}
-                  </span>
+                  <React.Fragment key={pIdx}>
+                    {pIdx > 0 && <span className="opacity-40 select-none">·</span>}
+                    <span className="text-[var(--ink)]/80">{pill}</span>
+                  </React.Fragment>
                 ))}
               </div>
             </div>
@@ -101,7 +99,7 @@ export const Skills: React.FC<SkillsProps> = ({ onNavigate }) => {
           onClick={() => onNavigate('projects', '/projects')}
           className="link-ink font-mono text-xs cursor-pointer bg-transparent border-none p-0"
         >
-          ← Inspect Engineered Projects
+          <span className="arrow-l" aria-hidden="true">←</span> Projects
         </button>
 
         <button
@@ -109,7 +107,7 @@ export const Skills: React.FC<SkillsProps> = ({ onNavigate }) => {
           onClick={() => onNavigate('resume', '/resume')}
           className="link-ink font-mono text-xs cursor-pointer bg-transparent border-none p-0"
         >
-          Read Resume & Manual →
+          Resume <span className="arrow-r" aria-hidden="true">→</span>
         </button>
       </div>
     </div>

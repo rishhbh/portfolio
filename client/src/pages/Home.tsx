@@ -11,7 +11,7 @@ interface HomeProps {
 export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
   const purgeportDownloads = useNpmDownloads('purgeport');
 
-  const heroHeadline = "I build the backend,<br />the part of a product nobody notices until it’s missing.";
+  const heroHeadline = "I build the backend,<br />the part of a product <em>nobody notices</em> until it’s missing.";
 
   return (
     <div className="wrap">
@@ -54,26 +54,26 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
 
       {/* Metrics Bar with slow, silky reveal */}
       <motion.div
-        className="py-7 my-6 border-y border-[var(--rule)] grid grid-cols-1 sm:grid-cols-3 gap-6"
+        className="py-7 my-6 border-y border-[var(--rule)] grid grid-cols-1 sm:grid-cols-3 gap-y-6 sm:divide-x sm:divide-[var(--rule)] sm:[&>*:not(:first-child)]:pl-6 sm:[&>*:not(:last-child)]:pr-6"
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
       >
         <div>
-          <div className="font-mono text-xs text-[var(--muted)] uppercase tracking-wider mb-1">Live CLI Traction</div>
-          <div className="font-serif text-3xl sm:text-4xl text-[var(--ink)]">
+          <div className="font-mono text-xs text-[var(--muted)] mb-1">Live CLI traction</div>
+          <div className="font-serif text-3xl sm:text-4xl text-[var(--ink)] tabular-nums">
             {purgeportDownloads ? purgeportDownloads.toLocaleString() : '487+'}
           </div>
           <div className="text-xs text-[var(--muted)] mt-1 font-mono">npm downloads</div>
         </div>
         <div>
-          <div className="font-mono text-xs text-[var(--muted)] uppercase tracking-wider mb-1">Cache-Aside P99</div>
-          <div className="font-serif text-3xl sm:text-4xl text-[var(--ink)]">150ms</div>
+          <div className="font-mono text-xs text-[var(--muted)] mb-1">Cache-aside P99</div>
+          <div className="font-serif text-3xl sm:text-4xl text-[var(--ink)] tabular-nums">150ms</div>
           <div className="text-xs text-[var(--muted)] mt-1 font-mono">down from 9s via Redis</div>
         </div>
         <div>
-          <div className="font-mono text-xs text-[var(--muted)] uppercase tracking-wider mb-1">Competitions</div>
-          <div className="font-serif text-3xl sm:text-4xl text-[var(--ink)]">4 Podiums</div>
+          <div className="font-mono text-xs text-[var(--muted)] mb-1">Competitions</div>
+          <div className="font-serif text-3xl sm:text-4xl text-[var(--ink)] tabular-nums">4 Podiums</div>
           <div className="text-xs text-[var(--muted)] mt-1 font-mono">3x 1st Place · 1x 2nd Place</div>
         </div>
       </motion.div>

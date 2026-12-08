@@ -16,12 +16,53 @@ export const SplitText: React.FC<SplitTextProps> = ({
   trigger,
 }) => {
   const cleanAriaLabel = useMemo(
-    () => text.replace(/<br\s*\/?>/gi, ' ').replace(/\s+/g, ' ').trim(),
+    () =>
+      text
+        .replace(/<br\s*\/?>/gi, ' ')
+        .replace(/<\/?em>/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim(),
     [text]
   );
 
   let charCounter = 0;
-  const segments = text.split(/(<br\s*\/?>)/gi);
+  const segments = text.split(/(<br\s*\/?>|<em>.*?<\/em>)/gi);
+
+  const renderWords = (raw: string, segIdx: number, isEm = false) => {
+    const words = raw.split(/(\s+)/);
+    return words.map((part, partIdx) => {
+      if (!part) return null;
+      if (/^\s+$/.test(part)) {
+        return ' ';
+      }
+
+      const wordIndex = `word-${segIdx}-${partIdx}`;
+      const chars = Array.from(part);
+      const WordTag = isEm ? 'em' : 'span';
+
+      return (
+        <WordTag
+          key={wordIndex}
+          className={`word ${isEm ? 'not-italic font-normal' : ''}`.trim()}
+          style={isEm ? { fontStyle: 'italic' } : undefined}
+          aria-hidden="true"
+        >
+          {chars.map((ch, chIdx) => {
+            const i = charCounter++;
+            return (
+              <span
+                key={`${wordIndex}-ch-${chIdx}`}
+                className="char"
+                style={{ '--i': i } as React.CSSProperties}
+              >
+                {ch}
+              </span>
+            );
+          })}
+        </WordTag>
+      );
+    });
+  };
 
   return (
     <Tag
@@ -31,37 +72,17 @@ export const SplitText: React.FC<SplitTextProps> = ({
       style={{ '--d': `${delay}ms` } as React.CSSProperties}
     >
       {segments.map((segment, segIdx) => {
+        if (!segment) return null;
         if (segment.match(/<br\s*\/?>/i)) {
           return <br key={`br-${segIdx}`} />;
         }
 
-        const words = segment.split(/(\s+)/);
-        return words.map((part, partIdx) => {
-          if (!part) return null;
-          if (/^\s+$/.test(part)) {
-            return ' ';
-          }
+        const emMatch = segment.match(/^<em>(.*?)<\/em>$/i);
+        if (emMatch) {
+          return <React.Fragment key={`em-${segIdx}`}>{renderWords(emMatch[1], segIdx, true)}</React.Fragment>;
+        }
 
-          const wordIndex = `word-${segIdx}-${partIdx}`;
-          const chars = Array.from(part);
-
-          return (
-            <span key={wordIndex} className="word" aria-hidden="true">
-              {chars.map((ch, chIdx) => {
-                const i = charCounter++;
-                return (
-                  <span
-                    key={`${wordIndex}-ch-${chIdx}`}
-                    className="char"
-                    style={{ '--i': i } as React.CSSProperties}
-                  >
-                    {ch}
-                  </span>
-                );
-              })}
-            </span>
-          );
-        });
+        return <React.Fragment key={`seg-${segIdx}`}>{renderWords(segment, segIdx, false)}</React.Fragment>;
       })}
     </Tag>
   );

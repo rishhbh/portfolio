@@ -44,7 +44,7 @@ export const Experience: React.FC<ExperienceProps> = ({ onNavigate }) => {
     <div className="wrap">
       <SplitText tag="h1" text="Experience" className="page-title" delay={150} />
 
-      <div className="items">
+      <div className="items experience-timeline">
         {ROLES.map((item, idx) => (
           <motion.article
             key={idx}
@@ -67,7 +67,7 @@ export const Experience: React.FC<ExperienceProps> = ({ onNavigate }) => {
               <p>{item.summary}</p>
 
               {item.details && item.details.length > 0 && (
-                <ul className="mt-3 space-y-1.5 list-none p-0 text-sm text-[var(--muted)]">
+                <ul className="mt-3 space-y-2 list-none p-0 text-[0.9375rem] leading-[1.7] text-[var(--muted)]">
                   {item.details.map((detail, dIdx) => (
                     <li key={dIdx} className="flex items-start gap-2.5">
                       <span className="font-mono text-xs text-[var(--ink)] mt-0.5 select-none">—</span>
@@ -94,7 +94,7 @@ export const Experience: React.FC<ExperienceProps> = ({ onNavigate }) => {
 
           <div className="body">
             <h3>Awards</h3>
-            <div className="space-y-4 mt-3 text-sm text-[var(--muted)]">
+            <div className="space-y-4 mt-3 text-[0.9375rem] leading-[1.7] text-[var(--muted)]">
               <div>
                 <p>
                   <strong className="text-[var(--ink)] font-medium">1st Place</strong> — ROTATECH 2K26 | Impact-A-Thon
@@ -153,7 +153,7 @@ export const Experience: React.FC<ExperienceProps> = ({ onNavigate }) => {
           onClick={() => onNavigate('resume', '/resume')}
           className="link-ink font-mono text-xs cursor-pointer bg-transparent border-none p-0"
         >
-          View System Architecture Manual &amp; Resume →
+          Read my resume <span className="arrow-r" aria-hidden="true">→</span>
         </button>
 
         <button
@@ -161,7 +161,7 @@ export const Experience: React.FC<ExperienceProps> = ({ onNavigate }) => {
           onClick={() => onNavigate('contact', '/contact')}
           className="link-ink font-mono text-xs cursor-pointer bg-transparent border-none p-0"
         >
-          Dispatch Channel →
+          Contact <span className="arrow-r" aria-hidden="true">→</span>
         </button>
       </div>
     </div>

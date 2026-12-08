@@ -16,19 +16,19 @@ export const Resume: React.FC<ResumeProps> = ({ onNavigate }) => {
       {/* Manual Spec Header Box */}
       <motion.div
         className="border border-[var(--rule)] p-6 bg-[var(--panel)] mb-12 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 1.05, ease: [0.16, 1, 0.3, 1] }}
+        initial={{ opacity: 0, y: 16, clipPath: 'inset(0 0 100% 0)' }}
+        animate={{ opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)' }}
+        transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
       >
         <div>
-          <span className="font-mono text-xs uppercase tracking-wider text-[var(--muted)] block">
-            RISHABH(1) — SYSTEM ARCHITECTURE MANUAL & SPECIFICATION
+          <span className="font-mono text-xs text-[var(--muted)] block">
+            Curriculum vitae
           </span>
           <p className="font-serif text-xl text-[var(--ink)] mt-1">
             Rishabh Sharma
           </p>
           <p className="text-xs text-[var(--muted)] mt-0.5 font-mono">
-            Backend & Systems Engineer • Final-year B.Tech CSE (AI &amp; ML) • Lucknow, India
+            Backend engineer · Final-year B.Tech CSE (AI &amp; ML) · Lucknow, India
           </p>
         </div>
 
@@ -38,7 +38,7 @@ export const Resume: React.FC<ResumeProps> = ({ onNavigate }) => {
           rel="noopener noreferrer"
           className="editorial-btn text-xs font-mono whitespace-nowrap"
         >
-          Download PDF (Google Drive) ↗
+          Download PDF <span className="arrow-ur" aria-hidden="true">↗</span>
         </a>
       </motion.div>
 
@@ -53,7 +53,7 @@ export const Resume: React.FC<ResumeProps> = ({ onNavigate }) => {
           <p className="label">Synopsis</p>
           <div className="body">
             <p className="text-[var(--ink)] font-serif text-lg leading-relaxed">
-              Backend engineer building distributed pipelines, cache invalidation, and LLM integrations that survive production traffic. Specialized in Node.js, TypeScript, Upstash Redis, Docker, and POSIX system call integrations.
+              Backend engineer building APIs, caching layers, and LLM pipelines in Node.js, TypeScript, Redis, and Docker.
             </p>
           </div>
         </motion.article>
@@ -87,7 +87,7 @@ export const Resume: React.FC<ResumeProps> = ({ onNavigate }) => {
           <p className="label">Capabilities</p>
           <div className="body space-y-4">
             <div>
-              <span className="font-mono text-xs text-[var(--muted)] block uppercase">
+              <span className="font-mono text-xs text-[var(--muted)] block">
                 Languages &amp; Runtimes
               </span>
               <p className="text-sm text-[var(--ink)] mt-0.5">
@@ -96,7 +96,7 @@ export const Resume: React.FC<ResumeProps> = ({ onNavigate }) => {
             </div>
 
             <div>
-              <span className="font-mono text-xs text-[var(--muted)] block uppercase">
+              <span className="font-mono text-xs text-[var(--muted)] block">
                 Backend Frameworks &amp; Protocols
               </span>
               <p className="text-sm text-[var(--ink)] mt-0.5">
@@ -105,7 +105,7 @@ export const Resume: React.FC<ResumeProps> = ({ onNavigate }) => {
             </div>
 
             <div>
-              <span className="font-mono text-xs text-[var(--muted)] block uppercase">
+              <span className="font-mono text-xs text-[var(--muted)] block">
                 Databases &amp; Distributed Caching
               </span>
               <p className="text-sm text-[var(--ink)] mt-0.5">
@@ -114,7 +114,7 @@ export const Resume: React.FC<ResumeProps> = ({ onNavigate }) => {
             </div>
 
             <div>
-              <span className="font-mono text-xs text-[var(--muted)] block uppercase">
+              <span className="font-mono text-xs text-[var(--muted)] block">
                 AI Pipelines &amp; Retrieval
               </span>
               <p className="text-sm text-[var(--ink)] mt-0.5">
@@ -123,7 +123,7 @@ export const Resume: React.FC<ResumeProps> = ({ onNavigate }) => {
             </div>
 
             <div>
-              <span className="font-mono text-xs text-[var(--muted)] block uppercase">
+              <span className="font-mono text-xs text-[var(--muted)] block">
                 Infrastructure &amp; DevOps
               </span>
               <p className="text-sm text-[var(--ink)] mt-0.5">
@@ -184,7 +184,7 @@ export const Resume: React.FC<ResumeProps> = ({ onNavigate }) => {
                 Layerzero →
               </button>
               <p className="text-sm text-[var(--muted)] mt-0.5">
-                AI summarization engine routing between 4 models. SHA-256 Redis caching reduced repeat latency by ~98% (8.5s to 150ms).
+                AI summarization engine routing between 4 models. SHA-256 Redis caching cut repeat latency from 9s to 150ms.
               </p>
             </div>
 
@@ -240,7 +240,7 @@ export const Resume: React.FC<ResumeProps> = ({ onNavigate }) => {
           <div className="body space-y-3 text-sm text-[var(--muted)]">
             <div>
               <p>
-                <strong className="text-[var(--ink)]">🏆 1st Place</strong> — ROTATECH 2K26 | Impact-A-Thon (Rotaract Club Lucknow SMS &amp; Rotary International, District 3120 · Oct 2026)
+                <strong className="text-[var(--ink)]">1st Place</strong> — ROTATECH 2K26 | Impact-A-Thon (Rotaract Club Lucknow SMS &amp; Rotary International, District 3120 · Oct 2026)
               </p>
               <p className="text-xs text-[var(--muted)] mt-0.5">
                 Led team of five competing against 25+ teams from 5+ institutions. Recognized for technical execution and problem-solving.
@@ -248,17 +248,17 @@ export const Resume: React.FC<ResumeProps> = ({ onNavigate }) => {
             </div>
             <div>
               <p>
-                <strong className="text-[var(--ink)]">🏆 1st Place</strong> — Ideas to Impact 2026 Innovation Hackathon (Beat 50+ teams across 14+ institutions)
+                <strong className="text-[var(--ink)]">1st Place</strong> — Ideas to Impact 2026 Innovation Hackathon (Beat 50+ teams across 14+ institutions)
               </p>
             </div>
             <div>
               <p>
-                <strong className="text-[var(--ink)]">🏆 1st Place</strong> — CodeSprint DSA Coding Round (School of Management Sciences, Lucknow)
+                <strong className="text-[var(--ink)]">1st Place</strong> — CodeSprint DSA Coding Round (School of Management Sciences, Lucknow)
               </p>
             </div>
             <div>
               <p>
-                <strong className="text-[var(--ink)]">🥈 2nd Place (First Runner-Up)</strong> — Design Dynamics (Ingenuity 2k24, SMS Lucknow): UI/UX for hybrid education &amp; mental health.
+                <strong className="text-[var(--ink)]">2nd Place (First Runner-Up)</strong> — Design Dynamics (Ingenuity 2k24, SMS Lucknow): UI/UX for hybrid education &amp; mental health.
               </p>
             </div>
           </div>
@@ -271,7 +271,7 @@ export const Resume: React.FC<ResumeProps> = ({ onNavigate }) => {
           onClick={() => onNavigate('projects', '/projects')}
           className="link-ink font-mono text-xs cursor-pointer bg-transparent border-none p-0"
         >
-          ← Explore All 4 Projects
+          <span className="arrow-l" aria-hidden="true">←</span> Projects
         </button>
 
         <button
@@ -279,7 +279,7 @@ export const Resume: React.FC<ResumeProps> = ({ onNavigate }) => {
           onClick={() => onNavigate('contact', '/contact')}
           className="link-ink font-mono text-xs cursor-pointer bg-transparent border-none p-0"
         >
-          Dispatch Message →
+          Contact <span className="arrow-r" aria-hidden="true">→</span>
         </button>
       </div>
     </div>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export interface NavItem {
   id: string;
@@ -29,50 +29,19 @@ export const Dock: React.FC<DockProps> = ({
   items = DEFAULT_ITEMS,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [markerY, setMarkerY] = useState(0);
-  const [isReady, setIsReady] = useState(false);
+  const [hoveredNav, setHoveredNav] = useState<string | null>(null);
 
   const dockRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const listRef = useRef<HTMLUListElement | null>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastPointerRef = useRef<'mouse' | 'touch' | 'pen'>('mouse');
-
-  // Find DOM anchor for given nav id
-  const findLinkEl = (id: string): HTMLAnchorElement | HTMLButtonElement | null => {
-    if (!listRef.current) return null;
-    return listRef.current.querySelector(`[data-nav="${id}"]`);
-  };
-
-  const moveMarkerTo = (el: HTMLElement | null) => {
-    if (!el || !listRef.current) return;
-    const y = el.offsetTop + el.offsetHeight / 2 - 3; // marker height is 6px (0.375rem)
-    setMarkerY(y);
-  };
-
-  // Keep marker on current page link
-  useEffect(() => {
-    const el = findLinkEl(currentNav);
-    if (el) {
-      moveMarkerTo(el);
-    }
-  }, [currentNav, isOpen]);
-
-  // Initial ready state animation
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsReady(true);
-      const el = findLinkEl(currentNav);
-      if (el) moveMarkerTo(el);
-    }, 100);
-    return () => clearTimeout(timer);
-  }, [currentNav]);
 
   // Keyboard shortcut listeners (1-6, Escape)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isOpen) {
         setIsOpen(false);
+        setHoveredNav(null);
         triggerRef.current?.focus();
         return;
       }
@@ -101,6 +70,7 @@ export const Dock: React.FC<DockProps> = ({
     const handlePointerDown = (e: PointerEvent) => {
       if (isOpen && dockRef.current && !dockRef.current.contains(e.target as Node)) {
         setIsOpen(false);
+        setHoveredNav(null);
       }
     };
 
@@ -119,6 +89,7 @@ export const Dock: React.FC<DockProps> = ({
     if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
     closeTimerRef.current = setTimeout(() => {
       setIsOpen(false);
+      setHoveredNav(null);
     }, 220);
   };
 
@@ -130,25 +101,17 @@ export const Dock: React.FC<DockProps> = ({
     }
   };
 
-  const handleItemHover = (e: React.PointerEvent) => {
-    if (e.pointerType !== 'mouse') return;
-    const target = (e.target as HTMLElement).closest('button, a') as HTMLElement | null;
-    if (target) {
-      moveMarkerTo(target);
-    }
+  const handleListPointerLeave = () => {
+    setHoveredNav(null);
   };
 
-  const handleListPointerLeave = () => {
-    const currentEl = findLinkEl(currentNav);
-    if (currentEl) {
-      moveMarkerTo(currentEl);
-    }
-  };
+  const activeLabel = items.find((item) => item.id === currentNav)?.label ?? 'See more';
+  const markerTargetId = hoveredNav ?? currentNav;
 
   return (
     <div
       ref={dockRef}
-      className={`dock ${isOpen ? 'open' : ''} ${isReady ? 'ready' : ''}`}
+      className={`dock ${isOpen ? 'open' : ''}`}
       id="dock"
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
@@ -165,46 +128,85 @@ export const Dock: React.FC<DockProps> = ({
         }}
         onClick={handleTriggerClick}
       >
-        <span>See more</span>
+        <span className="overflow-hidden relative inline-flex items-center">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              key={activeLabel}
+              initial={{ y: 10, opacity: 0, filter: 'blur(3px)' }}
+              animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}
+              exit={{ y: -10, opacity: 0, filter: 'blur(3px)' }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            >
+              {activeLabel}
+            </motion.span>
+          </AnimatePresence>
+        </span>
         <span className="plus" aria-hidden="true">+</span>
       </button>
 
       <nav className="dock-panel" id="dock-panel" aria-label="Pages">
         <div>
-          <motion.span
-            className="dock-marker"
-            aria-hidden="true"
-            animate={{ y: markerY }}
-            transition={{
-              type: 'spring',
-              stiffness: 380,
-              damping: 32,
-              mass: 0.8,
-            }}
-          />
           <ul
-            ref={listRef}
             className="dock-list"
             onPointerLeave={handleListPointerLeave}
           >
-            {items.map((item) => {
+            {items.map((item, idx) => {
               const isCurrent = currentNav === item.id;
+              const isMarkerHere = markerTargetId === item.id;
+              const reverseIdx = items.length - 1 - idx;
               return (
-                <li key={item.id}>
+                <motion.li
+                  key={item.id}
+                  initial={false}
+                  animate={
+                    isOpen
+                      ? { opacity: 1, y: 0, filter: 'blur(0px)' }
+                      : { opacity: 0, y: 12, filter: 'blur(3px)' }
+                  }
+                  transition={
+                    isOpen
+                      ? {
+                          type: 'spring',
+                          stiffness: 360,
+                          damping: 28,
+                          mass: 0.75,
+                          delay: 0.08 + reverseIdx * 0.035,
+                        }
+                      : { duration: 0.16, ease: 'easeOut' }
+                  }
+                >
                   <button
                     type="button"
                     data-nav={item.id}
                     aria-current={isCurrent ? 'page' : undefined}
-                    onPointerOver={(e) => handleItemHover(e)}
+                    onPointerEnter={(e) => {
+                      if (e.pointerType === 'mouse') setHoveredNav(item.id);
+                    }}
+                    onFocus={() => setHoveredNav(item.id)}
+                    onBlur={() => setHoveredNav(null)}
                     onClick={() => {
                       onNavigate(item.id, item.path);
+                      setHoveredNav(null);
                       setIsOpen(false);
                     }}
                   >
+                    {isMarkerHere && (
+                      <motion.span
+                        layoutId={isOpen ? 'dock-marker' : undefined}
+                        className="dock-marker"
+                        aria-hidden="true"
+                        transition={{
+                          type: 'spring',
+                          stiffness: 380,
+                          damping: 32,
+                          mass: 0.8,
+                        }}
+                      />
+                    )}
                     <span className="label-text">{item.label}</span>
                     <kbd>{item.keyNumber}</kbd>
                   </button>
-                </li>
+                </motion.li>
               );
             })}
           </ul>

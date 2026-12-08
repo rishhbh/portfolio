@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { motion } from 'framer-motion';
 import { SplitText } from '../components/SplitText';
 import { TerminalClip } from '../components/TerminalClip';
 import { useNpmDownloads } from '../hooks/useNpmDownloads';
@@ -10,12 +11,46 @@ interface ProjectDetailProps {
 }
 
 export const ProjectDetail: React.FC<ProjectDetailProps> = ({ slug, onNavigate }) => {
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
-  const [cacheSimState, setCacheSimState] = useState<'cold' | 'hot'>('hot');
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const purgeportDownloads = useNpmDownloads('purgeport');
 
   const currentIndex = projects.findIndex((p) => p.slug === slug);
   const project: Project | undefined = projects[currentIndex];
+
+  const galleryItems = useMemo(() => {
+    if (!project?.images) return [];
+    return project.images.map((imgName) => {
+      const isExternal = imgName.startsWith('http://') || imgName.startsWith('https://');
+      const isPurgeportPng = imgName === 'purgeport.png';
+      return {
+        src: isExternal
+          ? imgName
+          : isPurgeportPng
+          ? '/purgeport.png'
+          : `/${imgName.replace(/\.png$/, '.webp')}`,
+        fallback: isExternal
+          ? imgName
+          : isPurgeportPng
+          ? 'https://raw.githubusercontent.com/rishhbh/purgeport/main/assets/purgeport.png'
+          : `/${imgName}`,
+      };
+    });
+  }, [project]);
+
+  useEffect(() => {
+    if (lightboxIndex === null || galleryItems.length === 0) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setLightboxIndex(null);
+      } else if (e.key === 'ArrowLeft') {
+        setLightboxIndex((i) => (i === null ? null : (i - 1 + galleryItems.length) % galleryItems.length));
+      } else if (e.key === 'ArrowRight') {
+        setLightboxIndex((i) => (i === null ? null : (i + 1) % galleryItems.length));
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightboxIndex, galleryItems.length]);
 
   const prevProject = currentIndex > 0 ? projects[currentIndex - 1] : projects[projects.length - 1];
   const nextProject = currentIndex < projects.length - 1 ? projects[currentIndex + 1] : projects[0];
@@ -51,13 +86,13 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({ slug, onNavigate }
         return (
           <div key={idx} className="phase-card">
             <div className="flex items-center gap-3">
-              <span className="font-mono text-xs uppercase tracking-wider text-[var(--muted)] border border-[var(--rule)] px-2 py-0.5">
-                PHASE {num.padStart(2, '0')}
+              <span className="font-mono text-xs text-[var(--muted)] border border-[var(--rule)] px-2 py-0.5">
+                Phase {num.padStart(2, '0')}
               </span>
               <span className="font-medium text-base text-[var(--ink)]">{title}</span>
             </div>
             {rest && (
-              <p className="mt-2 text-sm text-[var(--muted)] leading-relaxed">
+              <p className="mt-2 text-[0.9375rem] text-[var(--muted)] leading-[1.7]">
                 {rest}
               </p>
             )}
@@ -66,7 +101,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({ slug, onNavigate }
       }
 
       return (
-        <p key={idx} className="text-sm text-[var(--muted)] leading-relaxed py-1">
+        <p key={idx} className="text-[0.9375rem] text-[var(--muted)] leading-[1.7] mb-5">
           {trimmed}
         </p>
       );
@@ -82,10 +117,10 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({ slug, onNavigate }
           onClick={() => onNavigate('projects', '/projects')}
           className="link-ink inline-flex items-center gap-2 font-mono text-xs text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer bg-transparent border-none p-0"
         >
-          ← All Projects
+          <span className="arrow-l" aria-hidden="true">←</span> Projects
         </button>
-        <span className="font-mono text-[11px] text-[var(--muted)] uppercase tracking-wider">
-          SYSTEM ARCHITECTURE SPECIFICATION
+        <span className="font-mono text-xs text-[var(--muted)] tabular-nums">
+          {String(currentIndex + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
         </span>
       </div>
 
@@ -107,7 +142,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({ slug, onNavigate }
             {project.badgeText && (
               <span className="text-[var(--ink)] font-medium">
                 {project.slug === 'purgeport' && purgeportDownloads
-                  ? `ZERO-DEPENDENCY NPM CLI // ${purgeportDownloads.toLocaleString()} LIVE DOWNLOADS`
+                  ? `Zero-dependency npm CLI · ${purgeportDownloads.toLocaleString()} live downloads`
                   : project.badgeText}
               </span>
             )}
@@ -121,7 +156,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({ slug, onNavigate }
                 rel="noopener noreferrer"
                 className="link-ink"
               >
-                GitHub Repository ↗
+                GitHub <span className="arrow-ur" aria-hidden="true">↗</span>
               </a>
             )}
             {project.liveUrl && (
@@ -131,7 +166,15 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({ slug, onNavigate }
                 rel="noopener noreferrer"
                 className="link-ink"
               >
-                {project.slug === 'purgeport' ? 'npm Registry ↗' : 'Live System ↗'}
+                {project.slug === 'purgeport' ? (
+                  <>
+                    npm <span className="arrow-ur" aria-hidden="true">↗</span>
+                  </>
+                ) : (
+                  <>
+                    Live site <span className="arrow-ur" aria-hidden="true">↗</span>
+                  </>
+                )}
               </a>
             )}
           </div>
@@ -146,8 +189,8 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({ slug, onNavigate }
       {project.slug === 'purgeport' && (
         <section className="mb-12 border border-[var(--rule)] p-6 bg-[var(--panel)]">
           <div className="flex items-center justify-between mb-3 border-b border-[var(--rule)] pb-3">
-            <span className="font-mono text-xs uppercase tracking-wider text-[var(--muted)]">
-              INTERACTIVE POSIX TERMINAL SIMULATOR
+            <span className="font-mono text-xs text-[var(--muted)]">
+              Interactive POSIX terminal
             </span>
             <span className="font-mono text-[11px] text-[var(--muted)]">
               Pure ESM • Zero Dependencies
@@ -165,239 +208,208 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({ slug, onNavigate }
       )}
 
       {project.slug === 'layerzero' && (
-        <section className="mb-12 border border-[var(--rule)] p-6 bg-[var(--panel)]">
-          <div className="flex items-center justify-between mb-4 border-b border-[var(--rule)] pb-3">
-            <span className="font-mono text-xs uppercase tracking-wider text-[var(--muted)]">
-              SHA-256 REDIS CACHE LATENCY BENCHMARK
-            </span>
-            <span className="font-mono text-xs text-[var(--muted)]">
-              ~98% LATENCY REDUCTION
-            </span>
-          </div>
-
-          <div className="flex gap-3 mb-6">
-            <button
-              type="button"
-              onClick={() => setCacheSimState('hot')}
-              className={`editorial-btn-outline ${cacheSimState === 'hot' ? '!border-[var(--ink)] !text-[var(--ink)] font-semibold' : ''}`}
-            >
-              Hot Cache Hit (SHA-256 Redis)
-            </button>
-            <button
-              type="button"
-              onClick={() => setCacheSimState('cold')}
-              className={`editorial-btn-outline ${cacheSimState === 'cold' ? '!border-[var(--ink)] !text-[var(--ink)] font-semibold' : ''}`}
-            >
-              Cold Cache Miss (Direct LLM)
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 font-mono text-xs">
-            <div className={`p-4 border ${cacheSimState === 'hot' ? 'border-[var(--ink)]' : 'border-[var(--rule)]'}`}>
-              <span className="text-[var(--muted)] block">RESPONSE LATENCY</span>
-              <span className="text-2xl font-serif text-[var(--ink)] mt-1 block">
-                {cacheSimState === 'hot' ? '150 ms' : '8,500 ms'}
-              </span>
-              <p className="mt-2 text-[var(--muted)] text-[11px]">
-                {cacheSimState === 'hot'
-                  ? 'SHA-256 cache match retrieved directly from Upstash Redis memory.'
-                  : 'Full multi-modal PDF parsing and cloud GPU token inference iteration.'}
-              </p>
+        <section className="mb-12 border border-[var(--rule)] p-6 bg-[var(--panel)] max-w-3xl space-y-4">
+          <div className="space-y-1.5">
+            <div className="flex items-baseline justify-between text-xs font-mono">
+              <span className="text-[var(--muted)]">Cold miss (direct LLM)</span>
+              <span className="text-[var(--ink)] tabular-nums">9s</span>
             </div>
-            <div className="p-4 border border-[var(--rule)]">
-              <span className="text-[var(--muted)] block">TOKEN & INFERENCE COST</span>
-              <span className="text-2xl font-serif text-[var(--ink)] mt-1 block">
-                {cacheSimState === 'hot' ? '$0.00 / 0 Tokens' : '~4,200 Tokens Billed'}
-              </span>
-              <p className="mt-2 text-[var(--muted)] text-[11px]">
-                Deterministic hashing prevents duplicate document processing across all sessions.
-              </p>
+            <div className="h-1 w-full bg-[var(--rule)]/40 overflow-hidden">
+              <motion.div
+                className="h-full bg-[var(--muted)] origin-left"
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.25 }}
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="flex items-baseline justify-between text-xs font-mono">
+              <span className="text-[var(--muted)]">Hot hit (SHA-256 Redis)</span>
+              <span className="text-[var(--ink)] tabular-nums">150ms</span>
+            </div>
+            <div className="h-1 w-full bg-[var(--rule)]/40 overflow-hidden">
+              <motion.div
+                className="h-full bg-[var(--ink)] origin-left"
+                style={{ width: '1.67%', minWidth: '3px' }}
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.4 }}
+              />
             </div>
           </div>
         </section>
       )}
 
-      {/* Visual Artifacts / Screenshots Gallery */}
-      {project.images && project.images.length > 0 && (
-        <section className="mb-12">
-          <div className="flex items-center justify-between mb-4 border-b border-[var(--rule)] pb-2">
-            <h2 className="font-serif text-2xl">Visual Artifacts & Interfaces</h2>
-            <span className="font-mono text-xs text-[var(--muted)]">
-              {project.images.length} Captured Screens
+      {/* Screenshots Gallery */}
+      {galleryItems.length > 0 && (
+        <section className="mb-14">
+          <div className="flex items-baseline justify-between mb-4 border-b border-[var(--rule)] pb-2">
+            <h2 className="font-serif text-2xl">Screens</h2>
+            <span className="font-mono text-xs text-[var(--muted)] tabular-nums">
+              {galleryItems.length} {galleryItems.length === 1 ? 'frame' : 'frames'}
             </span>
           </div>
 
-          <div className={project.images.length === 1 ? 'max-w-2xl' : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4'}>
-            {project.images.map((imgName, imgIdx) => {
-              const isExternal = imgName.startsWith('http://') || imgName.startsWith('https://');
-              const isPurgeportPng = imgName === 'purgeport.png';
-              const imgSrc = isExternal
-                ? imgName
-                : isPurgeportPng
-                ? '/purgeport.png'
-                : `/${imgName.replace(/\.png$/, '.webp')}`;
-              const fallbackSrc = isExternal
-                ? imgName
-                : isPurgeportPng
-                ? 'https://raw.githubusercontent.com/rishhbh/purgeport/main/assets/purgeport.png'
-                : `/${imgName}`;
-
-              return (
+          <div className={galleryItems.length === 1 ? 'max-w-2xl' : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5'}>
+            {galleryItems.map((item, imgIdx) => (
+              <motion.figure
+                key={imgIdx}
+                className="m-0"
+                initial={{ opacity: 0, clipPath: 'inset(0 0 100% 0)' }}
+                whileInView={{ opacity: 1, clipPath: 'inset(0 0 0% 0)' }}
+                viewport={{ once: true, amount: 'some' }}
+                transition={{
+                  duration: 0.9,
+                  ease: [0.16, 1, 0.3, 1],
+                  delay: imgIdx * 0.08,
+                }}
+              >
                 <div
-                  key={imgIdx}
-                  onClick={() => setSelectedImage(imgSrc)}
-                  className="group relative border border-[var(--rule)] bg-[var(--panel)] overflow-hidden cursor-pointer aspect-video transition-all hover:border-[var(--ink)]"
+                  onClick={() => setLightboxIndex(imgIdx)}
+                  className="group relative border border-[var(--rule)] bg-[var(--panel)] overflow-hidden cursor-pointer aspect-video transition-colors hover:border-[var(--ink)]"
                 >
                   <img
-                    src={imgSrc}
+                    src={item.src}
                     alt={`${project.name} screen ${imgIdx + 1}`}
                     loading="lazy"
                     onError={(e) => {
                       const target = e.target as HTMLImageElement;
-                      if (target.src !== fallbackSrc) {
-                        target.src = fallbackSrc;
+                      if (target.src !== item.fallback) {
+                        target.src = item.fallback;
                       }
                     }}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
                   />
                   <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                     <span className="font-mono text-xs text-white bg-black/75 px-3 py-1 border border-white/20">
-                      View Fullscreen ↗
+                      Expand ↗
                     </span>
                   </div>
                 </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
-      {/* Problem Specification */}
-      <section className="mb-12">
-        <h2 className="font-serif text-2xl border-b border-[var(--rule)] pb-2 mb-4">
-          The Problem
-        </h2>
-        <p className="text-base text-[var(--muted)] leading-relaxed max-w-3xl">
-          {project.problem}
-        </p>
-      </section>
-
-      {/* Architecture & How It Works */}
-      <section className="mb-12">
-        <h2 className="font-serif text-2xl border-b border-[var(--rule)] pb-2 mb-4">
-          System Architecture & Mechanics
-        </h2>
-        <div className="space-y-2 max-w-3xl">
-          {renderPhases(project.howItWorks)}
-        </div>
-      </section>
-
-      {/* Key Architectural Features */}
-      {project.keyFeatures && project.keyFeatures.length > 0 && (
-        <section className="mb-12">
-          <h2 className="font-serif text-2xl border-b border-[var(--rule)] pb-2 mb-4">
-            Key Engineering Specifications
-          </h2>
-          <ul className="space-y-3 max-w-3xl list-none p-0">
-            {project.keyFeatures.map((feat, fIdx) => (
-              <li key={fIdx} className="flex items-start gap-3 text-sm text-[var(--muted)] leading-relaxed">
-                <span className="font-mono text-xs text-[var(--ink)] mt-0.5 select-none">—</span>
-                <span>{feat}</span>
-              </li>
+                <figcaption className="font-mono text-[11px] text-[var(--muted)] mt-2 tabular-nums">
+                  {String(imgIdx + 1).padStart(2, '0')} / {String(galleryItems.length).padStart(2, '0')}
+                </figcaption>
+              </motion.figure>
             ))}
-          </ul>
+          </div>
         </section>
       )}
 
-      {/* Technical Stack & Categorized Tags */}
-      <section className="mb-12">
-        <h2 className="font-serif text-2xl border-b border-[var(--rule)] pb-2 mb-4">
-          Technology Matrix
-        </h2>
-
-        {project.categorizedTags && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-6 max-w-3xl">
-            {project.categorizedTags.ai && project.categorizedTags.ai.length > 0 && (
-              <div>
-                <span className="font-mono text-xs uppercase tracking-wider text-[var(--muted)] block mb-2">
-                  AI & INFERENCE
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {project.categorizedTags.ai.map((t, idx) => (
-                    <span key={idx} className="font-mono text-xs border border-[var(--rule)] px-2 py-0.5">
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {project.categorizedTags.backend && project.categorizedTags.backend.length > 0 && (
-              <div>
-                <span className="font-mono text-xs uppercase tracking-wider text-[var(--muted)] block mb-2">
-                  BACKEND & STORAGE
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {project.categorizedTags.backend.map((t, idx) => (
-                    <span key={idx} className="font-mono text-xs border border-[var(--rule)] px-2 py-0.5">
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {project.categorizedTags.devops && project.categorizedTags.devops.length > 0 && (
-              <div>
-                <span className="font-mono text-xs uppercase tracking-wider text-[var(--muted)] block mb-2">
-                  INFRASTRUCTURE & DEVOPS
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {project.categorizedTags.devops.map((t, idx) => (
-                    <span key={idx} className="font-mono text-xs border border-[var(--rule)] px-2 py-0.5">
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
+      <div className="items mt-4">
+        {/* Problem */}
+        <article className="item">
+          <p className="label">Problem</p>
+          <div className="body">
+            <p className="text-[0.9375rem] text-[var(--muted)] leading-[1.7] max-w-3xl !mt-0">
+              {project.problem}
+            </p>
           </div>
+        </article>
+
+        {/* How it works */}
+        <article className="item">
+          <p className="label">How it works</p>
+          <div className="body max-w-3xl">
+            {renderPhases(project.howItWorks)}
+          </div>
+        </article>
+
+        {/* Highlights */}
+        {project.keyFeatures && project.keyFeatures.length > 0 && (
+          <article className="item">
+            <p className="label">Highlights</p>
+            <div className="body max-w-3xl">
+              <ul className="space-y-3 list-none p-0">
+                {project.keyFeatures.map((feat, fIdx) => (
+                  <li key={fIdx} className="flex items-start gap-3 text-[0.9375rem] text-[var(--muted)] leading-[1.7]">
+                    <span className="font-mono text-xs text-[var(--ink)] mt-1 select-none">—</span>
+                    <span>{feat}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </article>
         )}
 
-        <div className="flex flex-wrap gap-2 pt-2 max-w-3xl">
-          {project.techStack.map((tech, tIdx) => (
-            <span
-              key={tIdx}
-              className="font-mono text-xs text-[var(--muted)] bg-[var(--panel)] border border-[var(--rule)] px-2.5 py-1"
-            >
-              {tech}
-            </span>
-          ))}
-        </div>
-      </section>
+        {/* Stack */}
+        <article className="item">
+          <p className="label">Stack</p>
+          <div className="body max-w-3xl">
+            {project.categorizedTags && (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-5">
+                {project.categorizedTags.ai && project.categorizedTags.ai.length > 0 && (
+                  <div>
+                    <span className="font-mono text-xs text-[var(--muted)] block mb-2">
+                      AI &amp; inference
+                    </span>
+                    <div className="font-mono text-xs text-[var(--ink)]/85 leading-relaxed">
+                      {project.categorizedTags.ai.join(' · ')}
+                    </div>
+                  </div>
+                )}
 
-      {/* Results / Awards if present */}
-      {project.result && (
-        <section className="mb-14 border border-[var(--rule)] p-5 bg-[var(--panel)] max-w-3xl">
-          <span className="font-mono text-xs uppercase tracking-wider text-[var(--muted)] block mb-1">
-            BENCHMARK & VERIFIED OUTCOME
-          </span>
-          <p className="font-serif text-xl text-[var(--ink)]">
-            {project.slug === 'purgeport' && purgeportDownloads
-              ? `Published to npm registry with zero runtime dependencies (v0.1.0) • ${purgeportDownloads.toLocaleString()} live downloads • Runnable instantly via npx purgeport`
-              : project.result}
-          </p>
-        </section>
-      )}
+                {project.categorizedTags.backend && project.categorizedTags.backend.length > 0 && (
+                  <div>
+                    <span className="font-mono text-xs text-[var(--muted)] block mb-2">
+                      Backend &amp; storage
+                    </span>
+                    <div className="font-mono text-xs text-[var(--ink)]/85 leading-relaxed">
+                      {project.categorizedTags.backend.join(' · ')}
+                    </div>
+                  </div>
+                )}
+
+                {project.categorizedTags.devops && project.categorizedTags.devops.length > 0 && (
+                  <div>
+                    <span className="font-mono text-xs text-[var(--muted)] block mb-2">
+                      Infrastructure &amp; DevOps
+                    </span>
+                    <div className="font-mono text-xs text-[var(--ink)]/85 leading-relaxed">
+                      {project.categorizedTags.devops.join(' · ')}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-3 border-t border-[var(--rule)] font-mono text-xs text-[var(--muted)]">
+              {project.techStack.map((tech, tIdx) => (
+                <React.Fragment key={tIdx}>
+                  {tIdx > 0 && <span className="opacity-40 select-none">·</span>}
+                  <span>{tech}</span>
+                </React.Fragment>
+              ))}
+            </div>
+          </div>
+        </article>
+
+        {/* Outcome */}
+        {project.result && (
+          <article className="item">
+            <p className="label">Outcome</p>
+            <div className="body max-w-3xl">
+              <p className="font-serif text-xl text-[var(--ink)] !mt-0">
+                {project.slug === 'purgeport' && purgeportDownloads
+                  ? `Published to npm with zero runtime dependencies (v0.1.0) · ${purgeportDownloads.toLocaleString()} downloads · npx purgeport`
+                  : project.result}
+              </p>
+            </div>
+          </article>
+        )}
+      </div>
 
       {/* Bottom Navigation between Projects */}
-      <footer className="pt-8 border-t border-[var(--rule)] flex flex-wrap items-center justify-between gap-6">
+      <footer className="mt-16 pt-8 border-t border-[var(--rule)] flex flex-wrap items-center justify-between gap-6">
         <button
           type="button"
           onClick={() => onNavigate('project-detail', `/projects/${prevProject.slug}`)}
           className="link-ink text-left font-serif text-lg cursor-pointer bg-transparent border-none p-0"
         >
-          <span className="font-mono text-xs text-[var(--muted)] block">← Previous System</span>
+          <span className="font-mono text-xs text-[var(--muted)] block">
+            <span className="arrow-l" aria-hidden="true">←</span> Previous
+          </span>
           {prevProject.name}
         </button>
 
@@ -406,30 +418,68 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({ slug, onNavigate }
           onClick={() => onNavigate('project-detail', `/projects/${nextProject.slug}`)}
           className="link-ink text-right font-serif text-lg cursor-pointer bg-transparent border-none p-0 ml-auto"
         >
-          <span className="font-mono text-xs text-[var(--muted)] block">Next System →</span>
+          <span className="font-mono text-xs text-[var(--muted)] block">
+            Next <span className="arrow-r" aria-hidden="true">→</span>
+          </span>
           {nextProject.name}
         </button>
       </footer>
 
       {/* Lightbox Modal */}
-      {selectedImage && (
+      {lightboxIndex !== null && galleryItems[lightboxIndex] && (
         <div
           className="lightbox-backdrop"
-          onClick={() => setSelectedImage(null)}
+          onClick={() => setLightboxIndex(null)}
         >
           <div className="relative max-w-5xl" onClick={(e) => e.stopPropagation()}>
             <img
-              src={selectedImage}
-              alt="Screenshot full view"
+              src={galleryItems[lightboxIndex].src}
+              alt={`${project.name} screen ${lightboxIndex + 1}`}
+              onError={(e) => {
+                const target = e.target as HTMLImageElement;
+                const fallback = galleryItems[lightboxIndex].fallback;
+                if (target.src !== fallback) {
+                  target.src = fallback;
+                }
+              }}
               className="lightbox-content"
             />
-            <button
-              type="button"
-              onClick={() => setSelectedImage(null)}
-              className="absolute top-4 right-4 bg-black/80 text-white font-mono text-sm px-3 py-1 border border-white/20 cursor-pointer"
-            >
-              ✕ Close
-            </button>
+            <div className="mt-3 flex items-center justify-between font-mono text-xs text-white/80">
+              <span className="tabular-nums">
+                {lightboxIndex + 1} / {galleryItems.length}
+              </span>
+              <div className="flex items-center gap-3">
+                {galleryItems.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightboxIndex((lightboxIndex - 1 + galleryItems.length) % galleryItems.length)
+                      }
+                      className="bg-black/70 text-white px-2.5 py-1 border border-white/20 cursor-pointer hover:border-white/50"
+                      aria-label="Previous screenshot"
+                    >
+                      ←
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLightboxIndex((lightboxIndex + 1) % galleryItems.length)}
+                      className="bg-black/70 text-white px-2.5 py-1 border border-white/20 cursor-pointer hover:border-white/50"
+                      aria-label="Next screenshot"
+                    >
+                      →
+                    </button>
+                  </>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setLightboxIndex(null)}
+                  className="bg-black/70 text-white px-3 py-1 border border-white/20 cursor-pointer hover:border-white/50"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

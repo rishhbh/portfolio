@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { HelmetProvider, Helmet } from 'react-helmet-async';
+import { MotionConfig } from 'framer-motion';
 import { Dock } from './components/Dock';
+import { BottomBlur } from './components/BottomBlur';
 import Home from './pages/Home';
 import Projects from './pages/Projects';
 import ProjectDetail from './pages/ProjectDetail';
@@ -96,8 +98,10 @@ export function App() {
     fromSlot: string;
     toSlot: string;
   } | null>(null);
+  const [slotVisits, setSlotVisits] = useState<Record<string, number>>({});
 
   const pageDomRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const progressRef = useRef<HTMLDivElement | null>(null);
   const queuedRouteRef = useRef<RouteTarget | null>(null);
   const busyRef = useRef(false);
   const transitionRef = useRef<(to: RouteTarget) => void>(() => {});
@@ -163,6 +167,7 @@ export function App() {
       applyTitle(to);
 
       if (reduce) {
+        setSlotVisits((prev) => ({ ...prev, [toSlot]: (prev[toSlot] || 0) + 1 }));
         setCurrentRoute(to);
         setActiveSlot(toSlot);
         const toEl = pageDomRefs.current[toSlot];
@@ -178,7 +183,9 @@ export function App() {
         toEl.scrollTop = 0;
       }
 
-      // Trigger transition classes WITHOUT remounting fromSlot, so fromSlot preserves its exact scroll position!
+      // Remount only the incoming slot so its Framer Motion reveals replay with the slide-up,
+      // while leaving fromSlot mounted to preserve its scroll position during fade-blur.
+      setSlotVisits((prev) => ({ ...prev, [toSlot]: (prev[toSlot] || 0) + 1 }));
       setTransitioning({
         fromSlot,
         toSlot,
@@ -249,6 +256,36 @@ export function App() {
     };
   }, [executeTransition]);
 
+  // Sync top-edge 1px scroll hairline to active page container
+  useEffect(() => {
+    const activeEl = pageDomRefs.current[activeSlot];
+    const bar = progressRef.current;
+    if (!activeEl || !bar) return;
+
+    let rafId = 0;
+    const updateProgress = () => {
+      rafId = 0;
+      const maxScroll = activeEl.scrollHeight - activeEl.clientHeight;
+      const ratio = maxScroll > 4 ? Math.min(1, Math.max(0, activeEl.scrollTop / maxScroll)) : 0;
+      bar.style.transform = `scaleX(${ratio})`;
+      bar.style.opacity = ratio > 0.005 ? '0.45' : '0';
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(updateProgress);
+    };
+
+    updateProgress();
+    activeEl.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      activeEl.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [activeSlot, transitioning]);
+
   // Initial mount tone and title setup
   useEffect(() => {
     applyTone(currentRoute.tone);
@@ -268,15 +305,24 @@ export function App() {
     return 'page';
   };
 
-  // Active dock nav identifier
-  const dockNavId = currentRoute.id === 'project-detail' ? 'projects' : currentRoute.id;
+  // Active dock nav identifier (updates immediately on transition start so Dock stays in sync)
+  const activeNavSlot = transitioning ? transitioning.toSlot : activeSlot;
+  const dockNavId = activeNavSlot.startsWith('project-detail') ? 'projects' : activeNavSlot;
 
   return (
+    <MotionConfig reducedMotion="user">
     <HelmetProvider>
       <Helmet>
         <title>{TITLES[currentRoute.id] || 'Rishabh Sharma, backend engineer'}</title>
         <meta name="theme-color" content={currentRoute.tone === 'dark' ? '#1a1a1a' : '#f5f5f4'} />
       </Helmet>
+
+      <div
+        ref={progressRef}
+        aria-hidden="true"
+        className="fixed top-0 left-0 right-0 h-px z-50 pointer-events-none origin-left bg-[var(--ink)] transition-opacity duration-300"
+        style={{ transform: 'scaleX(0)', opacity: 0 }}
+      />
 
       <main className="app-main">
         {/* HOME PAGE */}
@@ -286,7 +332,7 @@ export function App() {
           className={getPageClass('home')}
           data-tone="light"
         >
-          <Home onNavigate={navigateTo} />
+          <Home key={slotVisits['home'] || 0} onNavigate={navigateTo} />
         </div>
 
         {/* PROJECTS PAGE */}
@@ -296,7 +342,7 @@ export function App() {
           className={getPageClass('projects')}
           data-tone="dark"
         >
-          <Projects onNavigate={navigateTo} />
+          <Projects key={slotVisits['projects'] || 0} onNavigate={navigateTo} />
         </div>
 
         {/* PROJECT DETAIL SLOT A */}
@@ -306,7 +352,7 @@ export function App() {
           className={getPageClass('project-detail-a')}
           data-tone="dark"
         >
-          <ProjectDetail slug={detailSlugA} onNavigate={navigateTo} />
+          <ProjectDetail key={slotVisits['project-detail-a'] || 0} slug={detailSlugA} onNavigate={navigateTo} />
         </div>
 
         {/* PROJECT DETAIL SLOT B */}
@@ -316,7 +362,7 @@ export function App() {
           className={getPageClass('project-detail-b')}
           data-tone="dark"
         >
-          <ProjectDetail slug={detailSlugB} onNavigate={navigateTo} />
+          <ProjectDetail key={slotVisits['project-detail-b'] || 0} slug={detailSlugB} onNavigate={navigateTo} />
         </div>
 
         {/* EXPERIENCE PAGE */}
@@ -326,7 +372,7 @@ export function App() {
           className={getPageClass('experience')}
           data-tone="light"
         >
-          <Experience onNavigate={navigateTo} />
+          <Experience key={slotVisits['experience'] || 0} onNavigate={navigateTo} />
         </div>
 
         {/* SKILLS PAGE */}
@@ -336,7 +382,7 @@ export function App() {
           className={getPageClass('skills')}
           data-tone="dark"
         >
-          <Skills onNavigate={navigateTo} />
+          <Skills key={slotVisits['skills'] || 0} onNavigate={navigateTo} />
         </div>
 
         {/* RESUME PAGE */}
@@ -346,7 +392,7 @@ export function App() {
           className={getPageClass('resume')}
           data-tone="light"
         >
-          <Resume onNavigate={navigateTo} />
+          <Resume key={slotVisits['resume'] || 0} onNavigate={navigateTo} />
         </div>
 
         {/* CONTACT PAGE */}
@@ -356,9 +402,11 @@ export function App() {
           className={getPageClass('contact')}
           data-tone="dark"
         >
-          <Contact onNavigate={navigateTo} />
+          <Contact key={slotVisits['contact'] || 0} onNavigate={navigateTo} />
         </div>
       </main>
+
+      <BottomBlur />
 
       {/* Floating Bottom Dock */}
       <Dock
@@ -366,6 +414,7 @@ export function App() {
         onNavigate={navigateTo}
       />
     </HelmetProvider>
+    </MotionConfig>
   );
 }
 

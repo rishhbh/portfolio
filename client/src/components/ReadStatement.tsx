@@ -38,66 +38,46 @@ export const ReadStatement: React.FC<ReadStatementProps> = ({
       if (!el.offsetParent) return;
 
       const N = words.length;
-      const W = 3.5; // Window width of words actively transitioning
+      const W = 1; // Fill one word at a time, completing on the final word at p = 1
       let p: number;
 
       if (scrollParent instanceof HTMLElement) {
         const vh = scrollParent.clientHeight;
-        const top = el.offsetTop - scrollParent.scrollTop;
-        const maxScroll = scrollParent.scrollHeight - scrollParent.clientHeight;
+        const maxScroll = scrollParent.scrollHeight - vh;
 
-        // Position progress: starts when top enters 88% of viewport,
-        // completes when top reaches 38% of viewport
-        const startY = 0.88 * vh;
-        const endY = 0.38 * vh;
-        const posProgress = (startY - top) / Math.max(1, startY - endY);
-
-        // End-of-page progress: ensures all words hit 100% opacity as the user reaches the page end
-        let bottomProgress: number;
-        if (maxScroll > 10) {
-          const scrollRatio = scrollParent.scrollTop / maxScroll;
-          // When at or near the bottom (within 40px or scrollRatio >= 0.95), lock to 100%
-          if (scrollParent.scrollTop >= maxScroll - 40 || scrollRatio >= 0.95) {
-            bottomProgress = 1;
-          } else {
-            // Smoothly ramp up towards 1.0
-            bottomProgress = Math.max(0, (scrollRatio - 0.25) / 0.75);
-          }
+        if (maxScroll <= 16 || scrollParent.scrollTop >= maxScroll - 16) {
+          p = 1;
         } else {
-          // If page has no scrollable overflow, display at full opacity
-          bottomProgress = 1;
+          const startScroll = Math.min(
+            Math.max(0, el.offsetTop - 0.85 * vh),
+            Math.max(0, maxScroll - 120)
+          );
+          const endScroll = Math.max(startScroll + 1, maxScroll - 16);
+          p = (scrollParent.scrollTop - startScroll) / (endScroll - startScroll);
         }
-
-        p = Math.max(posProgress, bottomProgress);
       } else {
         const rect = el.getBoundingClientRect();
         const vh = window.innerHeight;
-        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        const maxScroll = document.documentElement.scrollHeight - vh;
 
-        const startY = 0.88 * vh;
-        const endY = 0.38 * vh;
-        const posProgress = (startY - rect.top) / Math.max(1, startY - endY);
-
-        let bottomProgress: number;
-        if (maxScroll > 10) {
-          const scrollRatio = window.scrollY / maxScroll;
-          if (window.scrollY >= maxScroll - 40 || scrollRatio >= 0.95) {
-            bottomProgress = 1;
-          } else {
-            bottomProgress = Math.max(0, (scrollRatio - 0.25) / 0.75);
-          }
+        if (maxScroll <= 16 || window.scrollY >= maxScroll - 16) {
+          p = 1;
         } else {
-          bottomProgress = 1;
+          const docTop = rect.top + window.scrollY;
+          const startScroll = Math.min(
+            Math.max(0, docTop - 0.85 * vh),
+            Math.max(0, maxScroll - 120)
+          );
+          const endScroll = Math.max(startScroll + 1, maxScroll - 16);
+          p = (window.scrollY - startScroll) / (endScroll - startScroll);
         }
-
-        p = Math.max(posProgress, bottomProgress);
       }
 
       p = Math.max(0, Math.min(1, p));
 
       const newOpacities = new Array(N);
       for (let i = 0; i < N; i++) {
-        const k = Math.max(0, Math.min(1, (p * (N + W) - i) / W));
+        const k = Math.max(0, Math.min(1, (p * (N - 1 + W) - i) / W));
         newOpacities[i] = parseFloat((0.2 + 0.8 * k).toFixed(3));
       }
       setOpacities(newOpacities);
@@ -115,26 +95,44 @@ export const ReadStatement: React.FC<ReadStatementProps> = ({
     scrollParent.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
 
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(onScroll);
+      resizeObserver.observe(el);
+      if (scrollParent instanceof HTMLElement && scrollParent.firstElementChild) {
+        resizeObserver.observe(scrollParent.firstElementChild);
+      }
+    }
+
     return () => {
       cancelAnimationFrame(frameId);
       scrollParent.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
+      resizeObserver?.disconnect();
     };
   }, [words.length, scrollContainerSelector]);
 
   return (
     <p ref={containerRef} className={`read ${className}`}>
-      {words.map((word, idx) => (
-        <React.Fragment key={`rw-${idx}`}>
-          <span
-            className="rw"
-            style={{ opacity: opacities[idx] ?? 0.2 }}
-          >
-            {word}
-          </span>
-          {idx < words.length - 1 ? ' ' : ''}
-        </React.Fragment>
-      ))}
+      {words.map((word, idx) => {
+        const opacity = opacities[idx] ?? 0.2;
+        const k = Math.max(0, Math.min(1, (opacity - 0.2) / 0.8));
+        const blurPx = (1.5 * (1 - k)).toFixed(2);
+        return (
+          <React.Fragment key={`rw-${idx}`}>
+            <span
+              className="rw"
+              style={{
+                opacity,
+                filter: k >= 0.99 ? 'none' : `blur(${blurPx}px)`,
+              }}
+            >
+              {word}
+            </span>
+            {idx < words.length - 1 ? ' ' : ''}
+          </React.Fragment>
+        );
+      })}
     </p>
   );
 };

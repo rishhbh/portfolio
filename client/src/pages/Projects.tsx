@@ -17,7 +17,7 @@ export const Projects: React.FC<ProjectsProps> = ({ onNavigate }) => {
     <div className="wrap">
       <SplitText tag="h1" text="Projects" className="page-title" delay={120} />
 
-      <div className="items">
+      <div className="items items-anchored">
         {projects.map((project, idx) => {
           const isPurgeport = project.slug === 'purgeport';
           const isHot = hoveredSlug === project.slug;
@@ -60,7 +60,7 @@ export const Projects: React.FC<ProjectsProps> = ({ onNavigate }) => {
                   <button
                     type="button"
                     onClick={() => onNavigate('project-detail', `/projects/${project.slug}`)}
-                    className="link-ink text-left font-serif text-[1.85rem] leading-[1.2] text-inherit bg-transparent border-none p-0 cursor-pointer"
+                    className="link-ink text-left font-serif font-normal text-inherit leading-[inherit] tracking-[inherit] bg-transparent border-none p-0 cursor-pointer"
                   >
                     {project.name}
                   </button>
@@ -88,7 +88,7 @@ export const Projects: React.FC<ProjectsProps> = ({ onNavigate }) => {
                     onClick={() => onNavigate('project-detail', `/projects/${project.slug}`)}
                     className="link-ink text-inherit bg-transparent border-none p-0 cursor-pointer"
                   >
-                    View system specs →
+                    Read more <span className="arrow-r" aria-hidden="true">→</span>
                   </button>
 
                   {project.githubUrl && (
@@ -98,7 +98,7 @@ export const Projects: React.FC<ProjectsProps> = ({ onNavigate }) => {
                       rel="noopener noreferrer"
                       className="link-ink text-inherit"
                     >
-                      GitHub ↗
+                      GitHub <span className="arrow-ur" aria-hidden="true">↗</span>
                     </a>
                   )}
 
@@ -109,7 +109,7 @@ export const Projects: React.FC<ProjectsProps> = ({ onNavigate }) => {
                       rel="noopener noreferrer"
                       className="link-ink text-inherit"
                     >
-                      Live system ↗
+                      Live site <span className="arrow-ur" aria-hidden="true">↗</span>
                     </a>
                   )}
                 </div>
@@ -125,7 +125,7 @@ export const Projects: React.FC<ProjectsProps> = ({ onNavigate }) => {
           onClick={() => onNavigate('skills', '/skills')}
           className="link-ink font-mono text-xs cursor-pointer bg-transparent border-none p-0"
         >
-          View Skills &amp; Architecture →
+          Skills <span className="arrow-r" aria-hidden="true">→</span>
         </button>
 
         <button
@@ -133,7 +133,7 @@ export const Projects: React.FC<ProjectsProps> = ({ onNavigate }) => {
           onClick={() => onNavigate('experience', '/experience')}
           className="link-ink font-mono text-xs cursor-pointer bg-transparent border-none p-0"
         >
-          View Track Record →
+          Experience <span className="arrow-r" aria-hidden="true">→</span>
         </button>
       </div>
     </div>
