@@ -531,7 +531,6 @@ h3 {
   flex-direction: column-reverse;
   background: color-mix(in srgb, var(--panel) 86%, transparent);
   backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   color: var(--ink);
   border: 1px solid var(--rule);
   box-shadow: var(--shadow-closed);
