@@ -119,7 +119,7 @@ export const projects: Project[] = [
       devops: ['Linux / POSIX', 'npm CLI Package', 'Zero-Dependency']
     },
     homeTags: ['Node.js', 'ESM', 'POSIX', 'CLI', 'npm', 'Linux'],
-    result: 'Published to npm registry with zero runtime dependencies (v0.1.0) • Runnable instantly via npx purgeport',
+    result: 'Published to npm registry with zero runtime dependencies (v1.3.0) • Runnable instantly via npx purgeport',
     githubUrl: 'https://github.com/rishhbh/purgeport',
     liveUrl: 'https://www.npmjs.com/package/purgeport',
     images: []

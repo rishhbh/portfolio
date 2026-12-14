@@ -97,14 +97,18 @@ export function App() {
   const [transitioning, setTransitioning] = useState<{
     fromSlot: string;
     toSlot: string;
+    fromTone: 'light' | 'dark';
+    dimFrom: string;
   } | null>(null);
   const [slotVisits, setSlotVisits] = useState<Record<string, number>>({});
+  const [isDockOpen, setIsDockOpen] = useState(false);
+  const [dockBackdropReady, setDockBackdropReady] = useState(true);
 
   const pageDomRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const dockDimRef = useRef<HTMLDivElement | null>(null);
   const progressRef = useRef<HTMLDivElement | null>(null);
   const queuedRouteRef = useRef<RouteTarget | null>(null);
   const busyRef = useRef(false);
-  const transitionRef = useRef<(to: RouteTarget) => void>(() => {});
 
   // Smooth inertial momentum scrolling powered by Lenis
   useLenisScroll({
@@ -118,7 +122,7 @@ export function App() {
     document.documentElement.dataset.tone = tone;
     const themeMeta = document.getElementById('theme-color');
     if (themeMeta) {
-      themeMeta.setAttribute('content', tone === 'dark' ? '#1a1a1a' : '#f5f5f4');
+      themeMeta.setAttribute('content', tone === 'dark' ? '#141414' : '#f5f5f4');
     }
   }, []);
 
@@ -183,31 +187,45 @@ export function App() {
         toEl.scrollTop = 0;
       }
 
+      // Capture exact live scale & dim opacity so leaving flows continuously from dock hover
+      const fromEl = pageDomRefs.current[fromSlot];
+      if (fromEl) {
+        const computedTransform = window.getComputedStyle(fromEl).transform;
+        let startScale = '1';
+        if (computedTransform && computedTransform !== 'none') {
+          const match = computedTransform.match(/^matrix\(([^,]+),/);
+          if (match) startScale = match[1].trim() || '1';
+        }
+        fromEl.style.setProperty('--leave-start-scale', startScale);
+      }
+
+      const dimFrom = dockDimRef.current
+        ? window.getComputedStyle(dockDimRef.current).opacity || '0'
+        : '0';
+
       // Remount only the incoming slot so its Framer Motion reveals replay with the slide-up,
-      // while leaving fromSlot mounted to preserve its scroll position during fade-blur.
+      // while leaving fromSlot mounted to preserve its scroll position during the leaving transition.
       setSlotVisits((prev) => ({ ...prev, [toSlot]: (prev[toSlot] || 0) + 1 }));
+      setDockBackdropReady(false);
       setTransitioning({
         fromSlot,
         toSlot,
+        fromTone: fromRoute.tone,
+        dimFrom,
       });
 
       const timer = setTimeout(() => {
-        // Now that fromSlot is completely hidden, reset its scroll position for future visits
-        const fromEl = pageDomRefs.current[fromSlot];
-        if (fromEl) {
-          fromEl.scrollTop = 0;
+        // Now that fromSlot is completely hidden, reset its scroll position and handoff style
+        const leavingEl = pageDomRefs.current[fromSlot];
+        if (leavingEl) {
+          leavingEl.scrollTop = 0;
+          leavingEl.style.removeProperty('--leave-start-scale');
         }
 
         setCurrentRoute(to);
         setActiveSlot(toSlot);
         setTransitioning(null);
         busyRef.current = false;
-
-        const next = queuedRouteRef.current;
-        queuedRouteRef.current = null;
-        if (next && (next.id !== to.id || next.slug !== to.slug)) {
-          transitionRef.current(next);
-        }
       }, 1350);
 
       return () => clearTimeout(timer);
@@ -215,9 +233,31 @@ export function App() {
     [currentRoute, activeSlot, applyTone, applyTitle]
   );
 
+  // Delay dock backdrop activation until after the newly landed .page.is-current paints at scale(1)
   useEffect(() => {
-    transitionRef.current = executeTransition;
-  }, [executeTransition]);
+    if (transitioning) return;
+    let raf2 = 0;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        setDockBackdropReady(true);
+      });
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      if (raf2) cancelAnimationFrame(raf2);
+    };
+  }, [transitioning]);
+
+  // Flush any queued fast navigation only after React commits the newly active route/slot
+  useEffect(() => {
+    if (transitioning || busyRef.current) return;
+    const next = queuedRouteRef.current;
+    if (!next) return;
+    queuedRouteRef.current = null;
+    if (next.id !== currentRoute.id || next.slug !== currentRoute.slug) {
+      executeTransition(next);
+    }
+  }, [transitioning, currentRoute, executeTransition]);
 
   const navigateTo = useCallback(
     (id: string, path: string) => {
@@ -309,12 +349,14 @@ export function App() {
   const activeNavSlot = transitioning ? transitioning.toSlot : activeSlot;
   const dockNavId = activeNavSlot.startsWith('project-detail') ? 'projects' : activeNavSlot;
 
+  const showDockBackdrop = isDockOpen && !transitioning && dockBackdropReady;
+
   return (
     <MotionConfig reducedMotion="user">
     <HelmetProvider>
       <Helmet>
         <title>{TITLES[currentRoute.id] || 'Rishabh Sharma, backend engineer'}</title>
-        <meta name="theme-color" content={currentRoute.tone === 'dark' ? '#1a1a1a' : '#f5f5f4'} />
+        <meta name="theme-color" content={currentRoute.tone === 'dark' ? '#141414' : '#f5f5f4'} />
       </Helmet>
 
       <div
@@ -324,7 +366,10 @@ export function App() {
         style={{ transform: 'scaleX(0)', opacity: 0 }}
       />
 
-      <main className="app-main">
+      <main
+        className={`app-main ${transitioning ? 'is-transitioning' : ''} ${showDockBackdrop ? 'dock-open' : ''}`.trim()}
+        data-stage-tone={transitioning ? transitioning.fromTone : currentRoute.tone}
+      >
         {/* HOME PAGE */}
         <div
           ref={(el) => { pageDomRefs.current['home'] = el; }}
@@ -404,7 +449,20 @@ export function App() {
         >
           <Contact key={slotVisits['contact'] || 0} onNavigate={navigateTo} />
         </div>
+
+        <div ref={dockDimRef} className="dock-dim" aria-hidden="true" />
+
+        {transitioning && (
+          <div
+            key={`${transitioning.fromSlot}-${transitioning.toSlot}-${slotVisits[transitioning.toSlot] || 0}`}
+            className="page-dim"
+            style={{ '--dim-from': transitioning.dimFrom } as React.CSSProperties}
+            aria-hidden="true"
+          />
+        )}
       </main>
+
+      <div className={`dock-guides ${showDockBackdrop ? 'is-open' : ''}`.trim()} aria-hidden="true" />
 
       <BottomBlur />
 
@@ -412,6 +470,8 @@ export function App() {
       <Dock
         currentNav={dockNavId}
         onNavigate={navigateTo}
+        isTransitioning={!!transitioning}
+        onOpenChange={setIsDockOpen}
       />
     </HelmetProvider>
     </MotionConfig>

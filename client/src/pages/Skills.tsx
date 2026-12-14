@@ -33,7 +33,7 @@ const SKILL_GROUPS: SkillGroup[] = [
     category: 'Storage & Caching',
     title: 'Distributed Redis & MongoDB',
     description: 'Sub-millisecond SHA-256 fingerprint caching, TTL policies, sliding-window rate limit counters, and 2dsphere geospatial room indexing.',
-    pills: ['Upstash Redis', 'MongoDB Atlas', 'Mongoose', 'PostgreSQL', 'Cloudflare R2'],
+    pills: ['Upstash Redis', 'MongoDB Atlas', 'Mongoose', 'MySQL', 'Cloudflare R2'],
     specs: 'SHA-256 cache-first pipelines • 2dsphere indexing • MongoDB replica sets • R2 object storage',
   },
   {
@@ -55,7 +55,19 @@ const SKILL_GROUPS: SkillGroup[] = [
 export const Skills: React.FC<SkillsProps> = ({ onNavigate }) => {
   return (
     <div className="wrap">
-      <SplitText tag="h1" text="Skills" className="page-title" delay={120} />
+      <header className="page-header">
+        <div className="page-header-title">
+          <SplitText tag="h1" text="Skills" className="page-title" delay={120} />
+        </div>
+        <div className="page-header-meta">
+          <span className="page-label block tabular-nums">
+            {String(SKILL_GROUPS.length).padStart(2, '0')} Domains
+          </span>
+          <span className="page-note block mt-1">
+            Systems, APIs &amp; AI
+          </span>
+        </div>
+      </header>
 
       {/* Technical Systems */}
       <div className="items items-anchored">
@@ -72,15 +84,16 @@ export const Skills: React.FC<SkillsProps> = ({ onNavigate }) => {
             }}
           >
             <div className="meta">
+              <span className="meta-index">{String(idx + 1).padStart(2, '0')}</span>
               <p>{item.category}</p>
-              <p className="mt-1 text-[11px] opacity-75">{item.specs}</p>
+              <p className="mt-1.5 page-note opacity-75">{item.specs}</p>
             </div>
 
             <div className="body">
               <h3>{item.title}</h3>
               <p>{item.description}</p>
 
-              <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-[var(--muted)]">
+              <div className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 page-note">
                 {item.pills.map((pill, pIdx) => (
                   <React.Fragment key={pIdx}>
                     {pIdx > 0 && <span className="opacity-40 select-none">·</span>}
@@ -93,11 +106,11 @@ export const Skills: React.FC<SkillsProps> = ({ onNavigate }) => {
         ))}
       </div>
 
-      <div className="mt-16 pt-8 border-t border-[var(--rule)] flex justify-between items-center text-sm">
+      <div className="page-footer">
         <button
           type="button"
           onClick={() => onNavigate('projects', '/projects')}
-          className="link-ink font-mono text-xs cursor-pointer bg-transparent border-none p-0"
+          className="link-ink cursor-pointer bg-transparent border-none p-0"
         >
           <span className="arrow-l" aria-hidden="true">←</span> Projects
         </button>
@@ -105,7 +118,7 @@ export const Skills: React.FC<SkillsProps> = ({ onNavigate }) => {
         <button
           type="button"
           onClick={() => onNavigate('resume', '/resume')}
-          className="link-ink font-mono text-xs cursor-pointer bg-transparent border-none p-0"
+          className="link-ink cursor-pointer bg-transparent border-none p-0"
         >
           Resume <span className="arrow-r" aria-hidden="true">→</span>
         </button>

@@ -88,7 +88,17 @@ export const Contact: React.FC<ContactProps> = () => {
 
   return (
     <div className="wrap">
-      <SplitText tag="h1" text="Contact" className="page-title" delay={150} />
+      <header className="page-header">
+        <div className="page-header-title">
+          <SplitText tag="h1" text="Contact" className="page-title" delay={150} />
+        </div>
+        <div className="page-header-meta">
+          <span className="page-label block">Direct &amp; Dispatch</span>
+          <span className="page-note block mt-1 tabular-nums">
+            {istTime} IST · Lucknow
+          </span>
+        </div>
+      </header>
 
       {/* Direct Contact Channels */}
       <div className="items contact">
@@ -106,7 +116,7 @@ export const Contact: React.FC<ContactProps> = () => {
             <button
               type="button"
               onClick={handleCopyEmail}
-              className="font-mono text-xs text-[var(--muted)] hover:text-[var(--ink)] bg-transparent border-none p-0 cursor-pointer transition-colors"
+              className="page-label hover:!text-[var(--ink)] bg-transparent border-none p-0 cursor-pointer transition-colors"
             >
               {copied ? 'copied' : 'copy'}
             </button>
@@ -168,21 +178,26 @@ export const Contact: React.FC<ContactProps> = () => {
 
       {/* Direct Dispatch Message Form */}
       <motion.div
-        className="mt-16 pt-10 border-t border-[var(--rule)] max-w-xl"
+        className="item border-t border-[var(--rule)] !border-b-0"
+        style={{ marginTop: 'var(--section-gap)' }}
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 1.05, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
       >
-        <h2 className="font-serif text-2xl mb-2">Send a note</h2>
-        <p className="text-[0.9375rem] leading-[1.7] text-[var(--muted)] mb-6">
-          Open to backend engineering roles and systems work.
-        </p>
+        <div className="label">
+          <h2 className="font-serif text-[length:var(--text-stat)] leading-[1.08] text-[var(--ink)] normal-case tracking-[-0.015em]">
+            Send a note
+          </h2>
+          <p className="page-note mt-2">
+            Open to backend engineering roles and systems work.
+          </p>
+        </div>
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="body space-y-5 max-w-[58ch]">
           <div>
             <label
               htmlFor="contact-name"
-              className="block font-mono text-xs text-[var(--muted)] mb-1"
+              className="block page-label mb-1.5"
             >
               Name
             </label>
@@ -200,7 +215,7 @@ export const Contact: React.FC<ContactProps> = () => {
           <div>
             <label
               htmlFor="contact-email"
-              className="block font-mono text-xs text-[var(--muted)] mb-1"
+              className="block page-label mb-1.5"
             >
               Email
             </label>
@@ -219,7 +234,7 @@ export const Contact: React.FC<ContactProps> = () => {
           <div>
             <label
               htmlFor="contact-message"
-              className="block font-mono text-xs text-[var(--muted)] mb-1"
+              className="block page-label mb-1.5"
             >
               Message
             </label>
@@ -245,7 +260,7 @@ export const Contact: React.FC<ContactProps> = () => {
 
           {statusMessage && (
             <p
-              className={`mt-3 text-xs font-mono border-l-2 pl-3 ${
+              className={`mt-3 page-note border-l-2 pl-3 ${
                 status === 'success'
                   ? 'border-[var(--ink)] text-[var(--ink)]'
                   : 'border-[var(--rule)] text-[var(--muted)]'

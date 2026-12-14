@@ -42,7 +42,19 @@ const ROLES: RoleItem[] = [
 export const Experience: React.FC<ExperienceProps> = ({ onNavigate }) => {
   return (
     <div className="wrap">
-      <SplitText tag="h1" text="Experience" className="page-title" delay={150} />
+      <header className="page-header">
+        <div className="page-header-title">
+          <SplitText tag="h1" text="Experience" className="page-title" delay={150} />
+        </div>
+        <div className="page-header-meta">
+          <span className="page-label block tabular-nums">
+            {String(ROLES.length).padStart(2, '0')} Roles · 04 Awards
+          </span>
+          <span className="page-note block mt-1">
+            Production &amp; hackathons
+          </span>
+        </div>
+      </header>
 
       <div className="items experience-timeline">
         {ROLES.map((item, idx) => (
@@ -58,6 +70,7 @@ export const Experience: React.FC<ExperienceProps> = ({ onNavigate }) => {
             }}
           >
             <div className="meta">
+              <span className="meta-index">{String(idx + 1).padStart(2, '0')}</span>
               <p>{item.role}</p>
               <p className="mt-1">{item.period}</p>
             </div>
@@ -67,10 +80,10 @@ export const Experience: React.FC<ExperienceProps> = ({ onNavigate }) => {
               <p>{item.summary}</p>
 
               {item.details && item.details.length > 0 && (
-                <ul className="mt-3 space-y-2 list-none p-0 text-[0.9375rem] leading-[1.7] text-[var(--muted)]">
+                <ul className="mt-4 space-y-2.5 list-none p-0 page-body">
                   {item.details.map((detail, dIdx) => (
                     <li key={dIdx} className="flex items-start gap-2.5">
-                      <span className="font-mono text-xs text-[var(--ink)] mt-0.5 select-none">—</span>
+                      <span className="font-mono text-xs text-[var(--ink)] mt-1 select-none">—</span>
                       <span>{detail}</span>
                     </li>
                   ))}
@@ -88,57 +101,58 @@ export const Experience: React.FC<ExperienceProps> = ({ onNavigate }) => {
           transition={{ duration: 1.05, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
         >
           <div className="meta">
-            <p>Honors & Recognition</p>
+            <span className="meta-index">{String(ROLES.length + 1).padStart(2, '0')}</span>
+            <p>Honors &amp; Recognition</p>
             <p className="mt-1">2026</p>
           </div>
 
           <div className="body">
             <h3>Awards</h3>
-            <div className="space-y-4 mt-3 text-[0.9375rem] leading-[1.7] text-[var(--muted)]">
+            <div className="space-y-6 mt-4">
               <div>
-                <p>
+                <p className="!mt-0">
                   <strong className="text-[var(--ink)] font-medium">1st Place</strong> — ROTATECH 2K26 | Impact-A-Thon
                 </p>
-                <p className="font-mono text-xs text-[var(--muted)] mt-0.5">
+                <p className="page-note !mt-1">
                   Rotaract Club Lucknow SMS, in association with Rotary International, District 3120 · Oct 2026
                 </p>
-                <p className="mt-1 leading-relaxed">
-                  Beat 25+ teams across 5+ institutions for developing an AI skilling platform for India’s informal workforce.
+                <p className="!mt-1.5">
+                  Led a five-person team against 25+ teams across 5+ institutions; architected the backend APIs and adaptive assessment pipeline.
                 </p>
               </div>
 
               <div>
-                <p>
+                <p className="!mt-0">
                   <strong className="text-[var(--ink)] font-medium">1st Place</strong> — Ideas to Impact 2026 Innovation Hackathon
                 </p>
-                <p className="font-mono text-xs text-[var(--muted)] mt-0.5">
+                <p className="page-note !mt-1">
                   Awadh Incubation Foundation, KMCLU Lucknow · 2026
                 </p>
-                <p className="mt-1 leading-relaxed">
-                  Beat 50+ teams across 14+ institutions for developing an AI skilling platform for India’s informal workforce.
+                <p className="!mt-1.5">
+                  Led a four-person team against 50+ teams across 14+ institutions; engineered the verification, localization, and real-time inference backend.
                 </p>
               </div>
 
               <div>
-                <p>
+                <p className="!mt-0">
                   <strong className="text-[var(--ink)] font-medium">1st Place</strong> — CodeSprint DSA Coding Round
                 </p>
-                <p className="font-mono text-xs text-[var(--muted)] mt-0.5">
+                <p className="page-note !mt-1">
                   School of Management Sciences, Lucknow · 2025
                 </p>
-                <p className="mt-1 leading-relaxed">
+                <p className="!mt-1.5">
                   Secured 1st place in the college-wide algorithmic problem-solving and Data Structures &amp; Algorithms round.
                 </p>
               </div>
 
               <div>
-                <p>
+                <p className="!mt-0">
                   <strong className="text-[var(--ink)] font-medium">2nd Place</strong> — Design Dynamics
                 </p>
-                <p className="font-mono text-xs text-[var(--muted)] mt-0.5">
+                <p className="page-note !mt-1">
                   Ingenuity 2k24, SMS Lucknow · 2024
                 </p>
-                <p className="mt-1 leading-relaxed">
+                <p className="!mt-1.5">
                   First Runner-Up in Design Dynamics at Ingenuity 2k24, prototyping and presenting UI/UX architectures for hybrid education &amp; mental health.
                 </p>
               </div>
@@ -147,11 +161,11 @@ export const Experience: React.FC<ExperienceProps> = ({ onNavigate }) => {
         </motion.article>
       </div>
 
-      <div className="mt-16 pt-8 border-t border-[var(--rule)] flex justify-between items-center text-sm">
+      <div className="page-footer">
         <button
           type="button"
           onClick={() => onNavigate('resume', '/resume')}
-          className="link-ink font-mono text-xs cursor-pointer bg-transparent border-none p-0"
+          className="link-ink cursor-pointer bg-transparent border-none p-0"
         >
           Read my resume <span className="arrow-r" aria-hidden="true">→</span>
         </button>
@@ -159,7 +173,7 @@ export const Experience: React.FC<ExperienceProps> = ({ onNavigate }) => {
         <button
           type="button"
           onClick={() => onNavigate('contact', '/contact')}
-          className="link-ink font-mono text-xs cursor-pointer bg-transparent border-none p-0"
+          className="link-ink cursor-pointer bg-transparent border-none p-0"
         >
           Contact <span className="arrow-r" aria-hidden="true">→</span>
         </button>

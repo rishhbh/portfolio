@@ -119,7 +119,7 @@ export const TerminalClip: React.FC<TerminalClipProps> = ({
       const skipConfirm = subArgs.includes('-y') || subArgs.includes('--yes');
 
       if (hasVersion) {
-        out = ['0.1.0'];
+        out = ['1.3.0'];
       } else if (hasHelp || subArgs.length === 0) {
         out = [
           'purgeport - Kill processes using network ports',

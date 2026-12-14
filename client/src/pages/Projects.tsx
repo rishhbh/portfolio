@@ -15,7 +15,19 @@ export const Projects: React.FC<ProjectsProps> = ({ onNavigate }) => {
 
   return (
     <div className="wrap">
-      <SplitText tag="h1" text="Projects" className="page-title" delay={120} />
+      <header className="page-header">
+        <div className="page-header-title">
+          <SplitText tag="h1" text="Projects" className="page-title" delay={120} />
+        </div>
+        <div className="page-header-meta">
+          <span className="page-label block tabular-nums">
+            {String(projects.length).padStart(2, '0')} Selected Systems
+          </span>
+          <span className="page-note block mt-1">
+            Architecture &amp; CLI tooling
+          </span>
+        </div>
+      </header>
 
       <div className="items items-anchored">
         {projects.map((project, idx) => {
@@ -43,13 +55,14 @@ export const Projects: React.FC<ProjectsProps> = ({ onNavigate }) => {
               onBlur={() => setHoveredSlug(null)}
             >
               <div className="meta">
+                <span className="meta-index">{String(idx + 1).padStart(2, '0')}</span>
                 <p>{metaString}</p>
                 {isPurgeport && purgeportDownloads ? (
-                  <span className="block mt-1 text-[11px] font-mono text-[var(--ink)] opacity-90">
+                  <span className="block mt-1.5 page-note text-[var(--ink)] opacity-90">
                     {purgeportDownloads.toLocaleString()} live downloads
                   </span>
                 ) : project.badgeText ? (
-                  <span className="block mt-1 text-[11px] opacity-75">
+                  <span className="block mt-1.5 page-note opacity-75">
                     {project.category}
                   </span>
                 ) : null}
@@ -82,7 +95,7 @@ export const Projects: React.FC<ProjectsProps> = ({ onNavigate }) => {
                   </div>
                 )}
 
-                <div className="mt-3 flex items-center gap-4 text-xs font-mono text-[var(--muted)]">
+                <div className="mt-5 flex flex-wrap items-center gap-6 page-label">
                   <button
                     type="button"
                     onClick={() => onNavigate('project-detail', `/projects/${project.slug}`)}
@@ -119,11 +132,11 @@ export const Projects: React.FC<ProjectsProps> = ({ onNavigate }) => {
         })}
       </div>
 
-      <div className="mt-16 pt-8 border-t border-[var(--rule)] flex justify-between items-center text-sm">
+      <div className="page-footer">
         <button
           type="button"
           onClick={() => onNavigate('skills', '/skills')}
-          className="link-ink font-mono text-xs cursor-pointer bg-transparent border-none p-0"
+          className="link-ink cursor-pointer bg-transparent border-none p-0"
         >
           Skills <span className="arrow-r" aria-hidden="true">→</span>
         </button>
@@ -131,7 +144,7 @@ export const Projects: React.FC<ProjectsProps> = ({ onNavigate }) => {
         <button
           type="button"
           onClick={() => onNavigate('experience', '/experience')}
-          className="link-ink font-mono text-xs cursor-pointer bg-transparent border-none p-0"
+          className="link-ink cursor-pointer bg-transparent border-none p-0"
         >
           Experience <span className="arrow-r" aria-hidden="true">→</span>
         </button>

@@ -23,7 +23,7 @@ export function useNpmDownloads(packageName = 'purgeport'): number | null {
         // Ignore JSON/localStorage errors
       }
     }
-    return 487; // Initial baseline
+    return 1618; // Initial baseline
   });
 
   useEffect(() => {

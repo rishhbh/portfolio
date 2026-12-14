@@ -111,15 +111,15 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({ slug, onNavigate }
   return (
     <div className="wrap">
       {/* Top Back Navigation */}
-      <div className="pt-8 sm:pt-12 pb-2 flex items-center justify-between border-b border-[var(--rule)]">
+      <div className="pt-8 sm:pt-12 pb-3 flex items-center justify-between border-b border-[var(--rule)]">
         <button
           type="button"
           onClick={() => onNavigate('projects', '/projects')}
-          className="link-ink inline-flex items-center gap-2 font-mono text-xs text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer bg-transparent border-none p-0"
+          className="link-ink inline-flex items-center gap-2 page-label hover:!text-[var(--ink)] cursor-pointer bg-transparent border-none p-0"
         >
           <span className="arrow-l" aria-hidden="true">←</span> Projects
         </button>
-        <span className="font-mono text-xs text-[var(--muted)] tabular-nums">
+        <span className="page-label tabular-nums">
           {String(currentIndex + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
         </span>
       </div>
@@ -134,13 +134,13 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({ slug, onNavigate }
           trigger={project.slug}
         />
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-4 border-b border-[var(--rule)] pb-6">
-          <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-[var(--muted)]">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-b border-[var(--rule)] pb-6">
+          <div className="flex flex-wrap items-center gap-3 page-label">
             <span className="border border-[var(--rule)] px-2.5 py-1">
               {project.category}
             </span>
             {project.badgeText && (
-              <span className="text-[var(--ink)] font-medium">
+              <span className="text-[var(--ink)] font-medium normal-case tracking-[0.04em]">
                 {project.slug === 'purgeport' && purgeportDownloads
                   ? `Zero-dependency npm CLI · ${purgeportDownloads.toLocaleString()} live downloads`
                   : project.badgeText}
@@ -148,13 +148,13 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({ slug, onNavigate }
             )}
           </div>
 
-          <div className="flex items-center gap-5 font-mono text-xs">
+          <div className="flex items-center gap-6 page-label">
             {project.githubUrl && (
               <a
                 href={project.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="link-ink"
+                className="link-ink text-inherit"
               >
                 GitHub <span className="arrow-ur" aria-hidden="true">↗</span>
               </a>
@@ -164,7 +164,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({ slug, onNavigate }
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="link-ink"
+                className="link-ink text-inherit"
               >
                 {project.slug === 'purgeport' ? (
                   <>
@@ -180,79 +180,22 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({ slug, onNavigate }
           </div>
         </div>
 
-        <p className="mt-6 font-serif text-2xl sm:text-3xl leading-snug tracking-tight text-[var(--ink)] max-w-3xl">
+        <p className="mt-6 font-serif text-[clamp(1.4rem,2.4vw,2.5rem)] leading-[1.2] tracking-[-0.015em] text-[var(--ink)] max-w-[52ch]">
           {project.tagline}
         </p>
       </header>
 
-      {/* Interactive Project-Specific Demonstration */}
-      {project.slug === 'purgeport' && (
-        <section className="mb-12 border border-[var(--rule)] p-6 bg-[var(--panel)]">
-          <div className="flex items-center justify-between mb-3 border-b border-[var(--rule)] pb-3">
-            <span className="font-mono text-xs text-[var(--muted)]">
-              Interactive POSIX terminal
-            </span>
-            <span className="font-mono text-[11px] text-[var(--muted)]">
-              Pure ESM • Zero Dependencies
-            </span>
-          </div>
-          <p className="text-xs text-[var(--muted)] mb-4">
-            Type any command below (e.g. <code className="font-mono text-[var(--ink)]">purgeport 3000</code> or <code className="font-mono text-[var(--ink)]">purgeport --help</code>) to simulate kernel socket inspection:
-          </p>
-          <TerminalClip
-            isHot={true}
-            interactive={true}
-            command="purgeport 3000"
-          />
-        </section>
-      )}
-
-      {project.slug === 'layerzero' && (
-        <section className="mb-12 border border-[var(--rule)] p-6 bg-[var(--panel)] max-w-3xl space-y-4">
-          <div className="space-y-1.5">
-            <div className="flex items-baseline justify-between text-xs font-mono">
-              <span className="text-[var(--muted)]">Cold miss (direct LLM)</span>
-              <span className="text-[var(--ink)] tabular-nums">9s</span>
-            </div>
-            <div className="h-1 w-full bg-[var(--rule)]/40 overflow-hidden">
-              <motion.div
-                className="h-full bg-[var(--muted)] origin-left"
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.25 }}
-              />
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <div className="flex items-baseline justify-between text-xs font-mono">
-              <span className="text-[var(--muted)]">Hot hit (SHA-256 Redis)</span>
-              <span className="text-[var(--ink)] tabular-nums">150ms</span>
-            </div>
-            <div className="h-1 w-full bg-[var(--rule)]/40 overflow-hidden">
-              <motion.div
-                className="h-full bg-[var(--ink)] origin-left"
-                style={{ width: '1.67%', minWidth: '3px' }}
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.4 }}
-              />
-            </div>
-          </div>
-        </section>
-      )}
-
       {/* Screenshots Gallery */}
       {galleryItems.length > 0 && (
         <section className="mb-14">
-          <div className="flex items-baseline justify-between mb-4 border-b border-[var(--rule)] pb-2">
-            <h2 className="font-serif text-2xl">Screens</h2>
-            <span className="font-mono text-xs text-[var(--muted)] tabular-nums">
+          <div className="flex items-baseline justify-between mb-5 border-b border-[var(--rule)] pb-3">
+            <h2 className="font-serif text-[length:var(--text-stat)] leading-[1.08]">Screens</h2>
+            <span className="page-label tabular-nums">
               {galleryItems.length} {galleryItems.length === 1 ? 'frame' : 'frames'}
             </span>
           </div>
 
-          <div className={galleryItems.length === 1 ? 'max-w-2xl' : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5'}>
+          <div className={galleryItems.length === 1 ? 'max-w-3xl' : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6'}>
             {galleryItems.map((item, imgIdx) => (
               <motion.figure
                 key={imgIdx}
@@ -298,11 +241,74 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({ slug, onNavigate }
       )}
 
       <div className="items mt-4">
+        {/* Interactive Project-Specific Demonstration */}
+        {project.slug === 'purgeport' && (
+          <article className="item">
+            <p className="label">Terminal</p>
+            <div className="body">
+              <div className="border border-[var(--rule)] p-6 bg-[var(--panel)] max-w-[58ch]">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3 border-b border-[var(--rule)] pb-3">
+                  <span className="page-label">Interactive POSIX terminal</span>
+                  <span className="page-note">Pure ESM · Zero Dependencies</span>
+                </div>
+                <p className="page-note !mt-0 mb-4">
+                  Type any command below (e.g. <code className="font-mono text-[var(--ink)]">purgeport 3000</code> or <code className="font-mono text-[var(--ink)]">purgeport --help</code>) to simulate kernel socket inspection:
+                </p>
+                <TerminalClip
+                  isHot={true}
+                  interactive={true}
+                  command="purgeport 3000"
+                />
+              </div>
+            </div>
+          </article>
+        )}
+
+        {project.slug === 'layerzero' && (
+          <article className="item">
+            <p className="label">Benchmark</p>
+            <div className="body">
+              <div className="border border-[var(--rule)] p-6 bg-[var(--panel)] max-w-[58ch] space-y-5">
+                <div className="space-y-2">
+                  <div className="flex items-baseline justify-between page-note">
+                    <span>Cold miss (direct LLM)</span>
+                    <span className="text-[var(--ink)] tabular-nums">9s</span>
+                  </div>
+                  <div className="h-1 w-full bg-[var(--rule)]/40 overflow-hidden">
+                    <motion.div
+                      className="h-full bg-[var(--muted)] origin-left"
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.25 }}
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-baseline justify-between page-note">
+                    <span>Hot hit (SHA-256 Redis)</span>
+                    <span className="text-[var(--ink)] tabular-nums">150ms</span>
+                  </div>
+                  <div className="h-1 w-full bg-[var(--rule)]/40 overflow-hidden">
+                    <motion.div
+                      className="h-full bg-[var(--ink)] origin-left"
+                      style={{ width: '1.67%', minWidth: '3px' }}
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.4 }}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        )}
+
         {/* Problem */}
         <article className="item">
           <p className="label">Problem</p>
           <div className="body">
-            <p className="text-[0.9375rem] text-[var(--muted)] leading-[1.7] max-w-3xl !mt-0">
+            <p className="!mt-0">
               {project.problem}
             </p>
           </div>
@@ -311,7 +317,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({ slug, onNavigate }
         {/* How it works */}
         <article className="item">
           <p className="label">How it works</p>
-          <div className="body max-w-3xl">
+          <div className="body max-w-[58ch]">
             {renderPhases(project.howItWorks)}
           </div>
         </article>
@@ -320,10 +326,10 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({ slug, onNavigate }
         {project.keyFeatures && project.keyFeatures.length > 0 && (
           <article className="item">
             <p className="label">Highlights</p>
-            <div className="body max-w-3xl">
-              <ul className="space-y-3 list-none p-0">
+            <div className="body">
+              <ul className="space-y-3 list-none p-0 page-body">
                 {project.keyFeatures.map((feat, fIdx) => (
-                  <li key={fIdx} className="flex items-start gap-3 text-[0.9375rem] text-[var(--muted)] leading-[1.7]">
+                  <li key={fIdx} className="flex items-start gap-3">
                     <span className="font-mono text-xs text-[var(--ink)] mt-1 select-none">—</span>
                     <span>{feat}</span>
                   </li>
@@ -336,15 +342,15 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({ slug, onNavigate }
         {/* Stack */}
         <article className="item">
           <p className="label">Stack</p>
-          <div className="body max-w-3xl">
+          <div className="body">
             {project.categorizedTags && (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-5">
                 {project.categorizedTags.ai && project.categorizedTags.ai.length > 0 && (
                   <div>
-                    <span className="font-mono text-xs text-[var(--muted)] block mb-2">
+                    <span className="page-label block mb-2">
                       AI &amp; inference
                     </span>
-                    <div className="font-mono text-xs text-[var(--ink)]/85 leading-relaxed">
+                    <div className="page-note text-[var(--ink)]/85 leading-relaxed">
                       {project.categorizedTags.ai.join(' · ')}
                     </div>
                   </div>
@@ -352,10 +358,10 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({ slug, onNavigate }
 
                 {project.categorizedTags.backend && project.categorizedTags.backend.length > 0 && (
                   <div>
-                    <span className="font-mono text-xs text-[var(--muted)] block mb-2">
+                    <span className="page-label block mb-2">
                       Backend &amp; storage
                     </span>
-                    <div className="font-mono text-xs text-[var(--ink)]/85 leading-relaxed">
+                    <div className="page-note text-[var(--ink)]/85 leading-relaxed">
                       {project.categorizedTags.backend.join(' · ')}
                     </div>
                   </div>
@@ -363,10 +369,10 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({ slug, onNavigate }
 
                 {project.categorizedTags.devops && project.categorizedTags.devops.length > 0 && (
                   <div>
-                    <span className="font-mono text-xs text-[var(--muted)] block mb-2">
+                    <span className="page-label block mb-2">
                       Infrastructure &amp; DevOps
                     </span>
-                    <div className="font-mono text-xs text-[var(--ink)]/85 leading-relaxed">
+                    <div className="page-note text-[var(--ink)]/85 leading-relaxed">
                       {project.categorizedTags.devops.join(' · ')}
                     </div>
                   </div>
@@ -374,7 +380,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({ slug, onNavigate }
               </div>
             )}
 
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-3 border-t border-[var(--rule)] font-mono text-xs text-[var(--muted)]">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-3 border-t border-[var(--rule)] page-note">
               {project.techStack.map((tech, tIdx) => (
                 <React.Fragment key={tIdx}>
                   {tIdx > 0 && <span className="opacity-40 select-none">·</span>}
@@ -389,10 +395,10 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({ slug, onNavigate }
         {project.result && (
           <article className="item">
             <p className="label">Outcome</p>
-            <div className="body max-w-3xl">
-              <p className="font-serif text-xl text-[var(--ink)] !mt-0">
+            <div className="body">
+              <p className="font-serif !text-[clamp(1.35rem,2.2vw,2.1rem)] !leading-[1.3] !text-[var(--ink)] !mt-0">
                 {project.slug === 'purgeport' && purgeportDownloads
-                  ? `Published to npm with zero runtime dependencies (v0.1.0) · ${purgeportDownloads.toLocaleString()} downloads · npx purgeport`
+                  ? `Published to npm with zero runtime dependencies (v1.3.0) · ${purgeportDownloads.toLocaleString()} downloads · npx purgeport`
                   : project.result}
               </p>
             </div>
@@ -401,13 +407,13 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({ slug, onNavigate }
       </div>
 
       {/* Bottom Navigation between Projects */}
-      <footer className="mt-16 pt-8 border-t border-[var(--rule)] flex flex-wrap items-center justify-between gap-6">
+      <footer className="page-footer">
         <button
           type="button"
           onClick={() => onNavigate('project-detail', `/projects/${prevProject.slug}`)}
-          className="link-ink text-left font-serif text-lg cursor-pointer bg-transparent border-none p-0"
+          className="link-ink text-left !font-serif !text-[clamp(1.25rem,2vw,2rem)] !normal-case !tracking-[-0.015em] cursor-pointer bg-transparent border-none p-0"
         >
-          <span className="font-mono text-xs text-[var(--muted)] block">
+          <span className="page-label block mb-1">
             <span className="arrow-l" aria-hidden="true">←</span> Previous
           </span>
           {prevProject.name}
@@ -416,9 +422,9 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({ slug, onNavigate }
         <button
           type="button"
           onClick={() => onNavigate('project-detail', `/projects/${nextProject.slug}`)}
-          className="link-ink text-right font-serif text-lg cursor-pointer bg-transparent border-none p-0 ml-auto"
+          className="link-ink text-right !font-serif !text-[clamp(1.25rem,2vw,2rem)] !normal-case !tracking-[-0.015em] cursor-pointer bg-transparent border-none p-0 ml-auto"
         >
-          <span className="font-mono text-xs text-[var(--muted)] block">
+          <span className="page-label block mb-1">
             Next <span className="arrow-r" aria-hidden="true">→</span>
           </span>
           {nextProject.name}

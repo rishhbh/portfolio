@@ -12,6 +12,8 @@ interface DockProps {
   currentNav: string;
   onNavigate: (id: string, path: string) => void;
   items?: NavItem[];
+  isTransitioning?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 const DEFAULT_ITEMS: NavItem[] = [
@@ -27,8 +29,14 @@ export const Dock: React.FC<DockProps> = ({
   currentNav,
   onNavigate,
   items = DEFAULT_ITEMS,
+  isTransitioning = false,
+  onOpenChange,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    onOpenChange?.(isOpen);
+  }, [isOpen, onOpenChange]);
   const [hoveredNav, setHoveredNav] = useState<string | null>(null);
 
   const dockRef = useRef<HTMLDivElement | null>(null);
@@ -111,7 +119,7 @@ export const Dock: React.FC<DockProps> = ({
   return (
     <div
       ref={dockRef}
-      className={`dock ${isOpen ? 'open' : ''}`}
+      className={`dock ${isOpen ? 'open' : ''} ${isTransitioning ? 'is-transitioning' : ''}`.trim()}
       id="dock"
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}

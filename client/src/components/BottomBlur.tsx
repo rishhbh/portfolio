@@ -11,7 +11,7 @@ export function BottomBlur() {
       aria-hidden="true"
       className="fixed inset-x-0 bottom-0 z-[18] pointer-events-none"
       style={{
-        height: 'calc(clamp(5rem, 11.5vh, 8rem) + env(safe-area-inset-bottom, 0px))',
+        height: 'calc(clamp(3.5rem, 8vh, 5.5rem) + env(safe-area-inset-bottom, 0px))',
       }}
     >
       {BLUR_STEPS.map(({ blur, mask }) => (
